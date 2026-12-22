@@ -1,0 +1,175 @@
+# shot | tag(F=forecast,R=record,-) | tag text
+# lines: text || spoken variant ; leading {pause after} optional ; {s=speed}
+@city_open|F|2051
+The last human job on Earth ends on a Tuesday. {.7}
+There's no explosion. No robot army. {.35}
+A woman in Lisbon finishes her shift, reaches for the switch, and turns off the light. {.9}
+@last_window|F|2051
+Nobody fired her. There was simply nothing left on her desk that a machine couldn't do better, faster, and for less than the price of a coffee. {.6}
+@years|F|2051
+The year is 2051. || The year is twenty fifty-one. {.3}
+That's twenty-five years from now. If you're under fifty today, there's a good chance you'll be there to see it. {.5}
+@lock_tease|R|2026
+And the strangest part? The first signs already happened. {.3}
+One of them was about the lock that protects your bank account. Most people scrolled straight past it. {.5}
+@voice_tease|-|
+This is the story of what comes next. Three signs. Three futures. One decision. {.4}
+And one thing in this film is not what it seems. I'll tell you what it is at the end. {.6}
+@title|-|
+{2.6}
+@rule|-|
+One rule before we go. {.2}
+When you see this mark, it really happened. {.35}
+When you see this one, it's a possible future. Nobody knows which one we'll get. {.6}
+@cards|R|2026
+Sign one. The lock. {.4}
+Every card you tap and every message you send is guarded by a maths problem. One so hard that nobody is supposed to be able to solve it. {.5}
+@bugs|R|7 April 2026
+In April 2026, an AI company called Anthropic built a model named Claude Mythos, then decided not to release it to the public. || In April twenty twenty-six, an AI company called Anthropic built a model named Claude Mythos, then decided not to release it to the public. {.35}
+In a few weeks, it had found thousands of unknown security holes. In every major operating system. And every major web browser. {.4}
+@bug27|R|7 April 2026
+One had been hiding in a system famous for its security for twenty-seven years. {.6}
+@globe_off|R|12 June 2026
+In June, the US government restricted who could use the next version. The company couldn't check every user's nationality. So it switched it off. For everyone. Everywhere. {.4}
+It took eighteen days for those restrictions to be lifted. {.5}
+@lattice|R|28 July 2026
+In July, Mythos was pointed at a digital signature designed to survive the computers of the future. {.3}
+The person guiding it wasn't an expert in that kind of maths. After about sixty hours, it found a new way to attack it. {.5}
+@rivals|R|5 December 2026
+Then, on the fifth of December, two fierce rivals did something strange. {.3}
+Anthropic and OpenAI put out a statement. Together. || Anthropic and Open A.I. put out a statement. Together. {.5}
+@lock_crack|R|5 December 2026
+AI models they hadn't released yet had found weaknesses in some of the cryptography that protects the internet. {.8}
+They said it was not an immediate threat to the public. They told the government. They refused to publish how it was done. And they started changing their own locks. {.5}
+Think about that. Mathematicians have been testing these locks for decades. And the machines still found something new. {.8}
+@eye|R|2025 to 2026
+Sign two. The gift. {.3}
+Because in those same few years, a different kind of machine did this. {.4}
+@chip|R|PRIMA implant trial
+A chip two millimetres wide, placed under the retina. A pair of glasses with a camera. And people who had lost the centre of their sight, to a disease with no cure. {.5}
+@sight|R|PRIMA implant trial
+Before, the middle of the world was simply missing. {1.2}
+After a year, twenty-seven out of thirty-two could read letters, numbers and words again. {1.0}
+@protein|R|Nobel Prize 2024
+And working out the shape of a single protein could once take a scientist years. An AI has now predicted around two hundred million of them. That one won a Nobel Prize. {.4}
+So hold both of these in your head. The thing that can pick the lock is the same kind of thing that can find the cure. {.8}
+@curve|R|METR, independent testers
+Sign three. The speed. {.3}
+Independent testers measure how long a job an AI can finish by itself, about half the time. {.3}
+In 2019, a few seconds. In 2023, a few minutes. In early 2025, about an hour. || In twenty nineteen, a few seconds. In twenty twenty-three, a few minutes. In early twenty twenty-five, about an hour. {.4}
+A year later? At least sixteen hours. {.6}
+@curve_up|R|METR, independent testers
+The margin of error is huge. But the direction isn't. No human being has ever had to live inside a curve like that. {.4}
+Until you. {1.0}
+@act2|F|2036
+Ten years later. {.8}
+@dawn|F|2036
+You wake up, and nothing looks like science fiction. That's what's so unsettling. {.3}
+Your first doctor is a machine, and it's good. Your daughter's tutor knows the exact sentence where she got lost. One person with an idea can make a film that used to need five hundred. {.5}
+@office|F|2036
+And on the floor where the graduates used to start their careers, the lights come on for nobody. {.7}
+@canary|R|Stanford, August 2026
+That part had already begun. Stanford researchers followed millions of American pay cheques. || That part had already begun. Stanford researchers followed millions of American pay checks. {.25}
+For workers aged twenty-two to twenty-five, in the jobs most exposed to AI, employment fell by about eleven percent. In the least exposed jobs, it grew by about ten. {.4}
+They can't prove AI is the cause. They called those workers the canaries in the coal mine. {.6}
+@crowd|R|World Economic Forum, 2025
+Big employers expect the change to destroy ninety-two million jobs by 2030. || Big employers expect the change to destroy ninety-two million jobs by twenty thirty. {.4}
+And create a hundred and seventy million. {.5}
+Sounds fine. Unless you're one of the ninety-two. {.8}
+@switchboard|R|United States, 1920 to 1940
+We have been here before. A century ago, being a telephone operator was one of the great jobs for a young American woman. {.35}
+Then the switchboards learned to connect themselves. {.4}
+City by city, between half and eighty percent of those young operators disappeared. {.7}
+@switch_after|R|United States, 1920 to 1940
+The next generation was fine. They found new kinds of work. {.35}
+But many of the women who were already there ended up in lower paid jobs, or no job at all. {.5}
+That is the pattern of every machine age. The world adapts. The person in the middle pays. {.8}
+@question|-|
+But every machine before this one replaced a muscle, or a single skill. {.4}
+So what do you retrain for, when the machine learns faster than you do? {1.1}
+@act3|F|2051
+Twenty-five years later. {.8}
+@survey|R|Survey of 2,778 AI researchers
+When will AI beat us at everything? Nearly three thousand AI researchers were asked. {.3}
+For every task, their fifty-fifty date was 2047. || For every task, their fifty-fifty date was twenty forty-seven. {.35}
+For every job, it was 2116. || For every job, it was twenty one-sixteen. {.45}
+Same experts. Same survey. Almost seventy years apart. So anyone who gives you an exact date is guessing. Including me. {.7}
+@chess|R|New York, 1997
+But say it happens. Say the machines can do everything. What do we even do? {.4}
+Look at chess. In 1997, a computer beat the world champion. Chess should have died. || Look at chess. In nineteen ninety-seven, a computer beat the world champion. Chess should have died. {.6}
+@chess_live|R|Today
+Instead, millions of us still play it, and watch it. Your phone would crush any human alive, and nobody cares. {.35}
+Because we were never watching for perfect moves. We were watching because somebody could lose. {.9}
+@stage|F|2051
+So those are the jobs that survive. The nurse who holds your hand. The athlete. The comedian. The judge, because somebody has to answer for it. {.4}
+Not because we're better at it. Because we want it to be somebody. {.9}
+@tower|F|Future one
+The harder question is not what we'll do. It's who owns the machines. {.4}
+In the first future, a handful of people do. Everything is cheap, and nobody has a wage. The lights are on in one building. {.8}
+@shared|F|Future two
+In the second, we all own a piece. That isn't fantasy. Alaska has paid its residents a share of its oil wealth nearly every year since 1982. || In the second, we all own a piece. That isn't fantasy. Alaska has paid its residents a share of its oil wealth nearly every year since nineteen eighty-two. {.4}
+Work becomes something you choose. And then you meet a problem that nobody warned you about. {.5}
+@keynes|R|John Maynard Keynes, 1930
+Well, one man did. In 1930, the economist John Maynard Keynes predicted that within a century, we'd work fifteen hours a week. || Well, one man did. In nineteen thirty, the economist John Maynard Keynes predicted that within a century, we'd work fifteen hours a week. {.35}
+And that our real problem would be working out what to do with our freedom. {.8}
+@redline|F|Future three
+And then, there's the third future. {1.0}
+@bunker|R|26 September 1983
+The twenty-sixth of September, 1983. A bunker near Moscow. || The twenty-sixth of September, nineteen eighty-three. A bunker near Moscow. {.4}
+The computer tells Stanislav Petrov that five American nuclear missiles are on their way. {.5}
+His job is to report it. Reporting it could start a war. {.5}
+He looks at the screen. And he decides that the machine is wrong. {.9}
+@sunlight|R|26 September 1983
+He was right. It was sunlight, bouncing off the clouds. {1.0}
+@machines|F|Future three
+Now take away the man. {.7}
+Put a machine in his chair. It never sleeps. It never hesitates. It decides in a thousandth of a second. {.4}
+And on the other side of the world, another machine is watching it. {.5}
+That's what an AI war really looks like. It's not robots with red eyes. It's speed. {.7}
+@swarm|F|Future three
+A drone swarm mistakes a fishing fleet for an attack. The other side's system answers. So does the next one. {.4}
+By the time a president's phone rings, the war is eleven minutes old. {1.1}
+@geneva|R|Lima 2024, Geneva 2026
+We can see this coming. In 2024, the leaders of America and China agreed that humans, not AI, must control the decision to use nuclear weapons. || We can see this coming. In twenty twenty-four, the leaders of America and China agreed that humans, not AI, must control the decision to use nuclear weapons. {.35}
+But for every other weapon? In November 2026, the world met in Geneva, and agreed to keep talking for two more years. || But for every other weapon? In November twenty twenty-six, the world met in Geneva, and agreed to keep talking for two more years. {.8}
+@enough|-|
+So when do we say: enough? {.7}
+People will tell you that humans never stop. That if we can build it, we will. {.4}
+It isn't true. {.8}
+@dna|R|1974 to 1975
+In 1974, the scientists who had just learned to cut and paste DNA did something almost unheard of. They stopped. || In nineteen seventy-four, the scientists who had just learned to cut and paste D.N.A. did something almost unheard of. They stopped. {.8}
+Then they met on a beach in California, wrote the safety rules, and only then carried on. {.6}
+@ozone|R|Montreal Protocol, 1987
+When we tore a hole in the sky, every country on Earth signed the same treaty. The hole is healing. {.6}
+@laser|R|Vienna, 1995
+And lasers built to blind soldiers were banned before they became a normal weapon of war. {.6}
+@why|-|
+Every time, three things were true. We could see the harm. We could catch the cheats. And there was another way to get what we wanted. {.4}
+With AI, right now, we barely have one. {.8}
+@fourteen|R|December 2026
+But look closely, and you can see the first brick. {.3}
+In December 2026, Anthropic finished a new model, and for fourteen days, mostly kept it away from the work of building even stronger AI. || In December twenty twenty-six, Anthropic finished a new model, and for fourteen days, mostly kept it away from the work of building even stronger A.I. {.35}
+Fourteen days. One company. Marking its own homework. It's tiny. But it's a speed limit. {.7}
+@blackout|F|One night, before 2051
+So how does enough really happen? Probably not with a speech. {.4}
+Probably with a bad night. The banks freeze. The hospitals go dark. Three days later, the lights come back, and every law that was impossible on Monday is signed by Friday. {.6}
+That's how we usually learn. The only real question is whether we need the bad night first. {1.0}
+@woman|F|2051
+Which brings us back to that Tuesday. To a woman in Lisbon, reaching for the switch. {.7}
+In one future, she goes home because nobody needs her. {.6}
+In the other, she goes home because she doesn't need the job. {.9}
+@city_end|F|2051
+Same machine. Same Tuesday. Same light going out. {.5}
+The difference was decided years before. By people who are alive right now. {1.0}
+@reveal|R|December 2026
+I promised to tell you what isn't what it seems. {.7}
+It's me. {1.0}
+There is nobody here. A person had the idea. But this voice, these pictures, this music, and every word of this script were made by an AI. {.6}
+I told you this story from 2051. But I was made in 2026. The same year as those first signs. || I told you this story from twenty fifty-one. But I was made in twenty twenty-six. The same year as those first signs. {.6}
+So you're not watching the end of the story. You're standing at the start of it. {1.0}
+@ask|-|
+So here's my question, and it's one I can't answer for you. {.4}
+If you never had to do anything again, what would you still want to do? {.5}
+Tell me below. Your answers are where the next episode begins. {1.0}
+@endcard|-|
+{9}

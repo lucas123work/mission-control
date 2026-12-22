@@ -1,0 +1,9 @@
+const {chromium}=require('playwright');const fs=require('fs');const {spawn}=require('child_process');
+const T=JSON.parse(fs.readFileSync('timing.json'));const [,,mode,...a]=process.argv;
+(async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--js-flags=--max-old-space-size=4096']});const p=await b.newPage();
+p.on('console',m=>{const s=m.text();if(!/GPU stall|GL Driver/.test(s))console.log('>>',s.slice(0,900))});p.on('pageerror',e=>console.log('ERR',e.message));
+await p.evaluate(([T,F,Q])=>{window.TIMING=T;window.FONT=F;window.SRC=Q},[T,fs.readFileSync('archivo.woff2').toString('base64'),fs.readFileSync('script.txt','utf8').replace(/ \|\| .*?(?= \{)/g,'')]);await p.addScriptTag({path:'out.js'});const have=await p.evaluate(()=>boot());
+const get=async t=>Buffer.from((await p.evaluate(t=>frame(t),t)).split(',')[1],'base64');
+if(mode=='still'){fs.mkdirSync('st',{recursive:true});for(const q of a){const [n,...fr]=q.split(':');const s=T.shots.find(s=>s.name==n);for(const f of fr){const t0=Date.now();const t=s.start+(+f)*(s.end-s.start);try{fs.writeFileSync(`st/${n}_${f}.jpg`,await get(t))}catch(e){console.log(n,f,e.message.slice(0,500))}console.log(n,f,Date.now()-t0)}}}
+else{const [f0,f1,out]=[+a[0],+a[1],a[2]];const ff=spawn('ffmpeg',['-y','-loglevel','error','-f','image2pipe','-c:v','mjpeg','-r','24','-i','-','-c:v','libx264','-preset','veryfast','-crf','15','-pix_fmt','yuv420p','-threads','1',out],{stdio:['pipe','inherit','inherit']});for(let f=f0;f<f1;f++){const d=await get(f/24+1e-4);if(!ff.stdin.write(d))await new Promise(r=>ff.stdin.once('drain',r));if((f-f0)%100==0)console.log(f)}ff.stdin.end();await new Promise(r=>ff.on('close',r));console.log('done',out)}
+await b.close()})();

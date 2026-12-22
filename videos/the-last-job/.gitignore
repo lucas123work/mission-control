@@ -1,0 +1,8 @@
+node_modules/
+seg/
+st/
+out/
+out.js
+*.wav
+*.npz
+*.mp4
