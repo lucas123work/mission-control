@@ -32,8 +32,11 @@ def data_json():
 
 @arena_bp.route("/prices.json")
 def prices_json():
-    r = live.current() and live._runner
-    return _json(view.prices(r.market if r else None))
+    """Never waits for a download: "pending" tells the page to ask again shortly."""
+    live.current()
+    r = live._runner
+    pending = bool(r) and r.follow_prices()
+    return _json({**view.prices(r.market if r else None), "pending": pending})
 
 
 @arena_bp.route("/live.json")

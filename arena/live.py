@@ -48,6 +48,7 @@ class Runner:
         self.arena, self.market = None, None
         self.status = {"ok": False, "msg": "starting", "at": 0}
         self.saved_error = None
+        self.owner, self.fetching = True, False
 
     # ------------------------------------------------------------ storage
 
@@ -131,12 +132,36 @@ class Runner:
             try:
                 if self.arena is None:
                     self.load()
-                self.tick()
+                if not self.tick() and self.market is None:
+                    self._extend(self.arena.last_ts)         # restarted mid-hour: charts still need prices
                 self.status = {"ok": True, "msg": self.saved_error or "", "at": int(time.time())}
             except Exception as e:
                 self.status = {"ok": False, "msg": str(e)[:200], "at": int(time.time())}
                 print("arena:", e)
             time.sleep(20 if self.status["ok"] else 60)
+
+    def follow_prices(self):
+        """True while hourly prices for the charts are still on their way.
+
+        The trading worker downloads them in its own loop. Workers that only read
+        keep a copy too, fetched in the background so no visitor waits for it.
+        """
+        if self.arena is None:
+            return True
+        last = self.arena.last_ts
+        behind = self.market is None or int(self.market.ts[-1]) < last
+        if behind and not self.owner and not self.fetching:
+            self.fetching = True
+
+            def work():
+                try:
+                    self._extend(last)
+                except Exception as e:
+                    print("arena: hourly prices unavailable:", e)
+                finally:
+                    self.fetching = False
+            threading.Thread(target=work, daemon=True).start()
+        return behind
 
     # --------------------------------------------------------------- quotes
 

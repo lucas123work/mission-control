@@ -197,7 +197,7 @@ def signals(g, F, a, b):
 def say_cond(c):
     f, n, m, op, x = c
     if f == "coin":
-        return "a coin flip said so"
+        return "a coin flip says so"
     return f"{FEATURES[f][0].format(n=n, m=m)} {'above' if op == '>' else 'below'} {x:g}"
 
 

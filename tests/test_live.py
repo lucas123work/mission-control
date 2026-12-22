@@ -1,6 +1,8 @@
 """Live running: catching up, surviving restarts and failures, and Claude Lab."""
 import gzip
 import json
+import threading
+import time
 from types import SimpleNamespace as NS
 
 import numpy as np
@@ -209,3 +211,38 @@ def test_page_data_is_complete_and_json_safe(world, tmp_path):
     q = r.quote()
     assert len(q["px"]) == len(SYMBOLS) and len(q["pots"]) == sum(1 for s in r.arena.seat if s)
     json.dumps(q, allow_nan=False)
+
+
+def test_chart_prices_never_make_a_visitor_wait(monkeypatch):
+    gate = threading.Event()
+
+    class SlowFeed:
+        calls = 0
+
+        def fetch_live(self, start, end):
+            SlowFeed.calls += 1
+            gate.wait(10)
+            ts = np.arange(start, end + 1, 3600)
+            x = np.ones((len(ts), len(SYMBOLS)))
+            return Market(ts, x, x, x, x, x)
+
+    r = live.Runner(state_path="unused", feed=SlowFeed())
+    assert r.follow_prices()                                  # nothing loaded yet
+    r.arena, r.owner = type("A", (), {"last_ts": 1_797_955_200})(), False
+    t = time.time()
+    assert r.follow_prices() and r.follow_prices()
+    assert time.time() - t < 1 and SlowFeed.calls <= 1        # answered at once, one download only
+    gate.set()
+    for _ in range(100):
+        if not r.fetching:
+            break
+        time.sleep(0.05)
+    from flask import Flask
+    from arena import web
+    monkeypatch.setattr(live, "_runner", r)
+    monkeypatch.setattr(live, "current", lambda: (r.arena, r.status))
+    app = Flask("t")
+    app.register_blueprint(web.arena_bp)
+    got = json.loads(gzip.decompress(app.test_client().get("/arena/prices.json").data))
+    assert got["pending"] is False and len(got["hour"]["close"]) == len(SYMBOLS)
+    assert not r.follow_prices() and r.market.ts[-1] == r.arena.last_ts and SlowFeed.calls == 1
