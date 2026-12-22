@@ -1,7 +1,10 @@
 from flask import Flask, render_template, request, redirect, url_for, Response
 import office_state as store
+from arena.web import arena_bp, run_hourly
 
 app = Flask(__name__)
+app.register_blueprint(arena_bp)
+run_hourly()          # simulated trading only; set ARENA=off to disable
 
 STATUS_META = {
     "not_started":     {"label": "Not started",     "tone": "muted"},

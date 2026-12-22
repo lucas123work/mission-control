@@ -22,6 +22,7 @@
     </div>
   </div>
   <div class="topbar-flags">
+    <a class="flag flag-teal" href="/arena/" style="text-decoration:none"><i></i>Trading Arena</a>
     {% if blocked %}<span class="flag flag-rust"><i></i>{{ blocked }} blocked</span>{% endif %}
     {% if needs_review %}<span class="flag flag-amber"><i></i>{{ needs_review }} awaiting review</span>{% endif %}
     {% if not blocked and not needs_review %}<span class="flag flag-teal"><i></i>all clear</span>{% endif %}

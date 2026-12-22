@@ -76,3 +76,57 @@ This isn't just a UI nicety — it's the thing standing between this project
 and YouTube's 2026 policy that terminates channels for templated,
 no-visible-human-direction content. Keep this gate in every future script,
 even once Printify/Shopify/TikTok pieces are wired in.
+
+## The Trading Arena (`/arena/`)
+
+80 simulated trading agents in 8 teams compete on **real hourly prices**: 11
+cryptocurrencies, gold, EUR/USD and 12 US shares (as exchange-listed tokens).
+Each starts with a **pretend £10,000**. There are no exchange keys and no code
+that can place an order.
+
+```bash
+python -m arena          # just the arena, at http://localhost:5051/arena/
+python app.py            # the whole hub; the arena is linked from the top bar
+```
+
+**Rules.** Fall 25% below your own peak and you are eliminated. Every Monday,
+empty seats go mostly to slightly changed clones of the leaders. Every 4 weeks
+the top three win £1,000, £500 and £250 of extra trading capital and breed
+first, while the weakest losers and anyone who hardly trades retire. Prize money
+never counts as performance. A team of coin flippers plays by the same rules, as
+the control group.
+
+**What the research found** (12 tournaments, Jan 2022 to Dec 2026, after costs):
+no proven edge. None of the 12 Champions Funds made money in 2025-26, the period
+kept out of tuning, and winning one season did not predict winning the next.
+The Research tab has the full results.
+
+Two rules (retiring idle agents, and at most 8 living relatives per family) were
+added after a first run showed agents surviving by never trading. The whole
+study was then rerun; the conclusion did not change.
+
+**Running it live.** It trades once an hour while the app is running. If the
+server sleeps, it plays every missed hour in order when it wakes up. State is
+kept in `arena/live_state.json.gz` and, when `SUPABASE_URL`/`SUPABASE_KEY` are
+set, in row 2 of the existing `hub_state` table (the hub uses row 1).
+
+| Setting | Effect |
+|---|---|
+| `ANTHROPIC_API_KEY` | At each live season end (every 4 weeks), Claude Lab asks Claude for 4 new strategies. Billed to your key, one request per season. Without it, the team keeps its existing strategies. |
+| `ARENA=off` | Do not run the arena. |
+| `ARENA_STATE` | Where to keep the state file. |
+
+| File | Job |
+|---|---|
+| `arena/data.py` | Price history and the live feed |
+| `arena/strategies.py` | Strategy language, teams, mutation |
+| `arena/engine.py` | Broker, eliminations, clones, prizes |
+| `arena/live.py`, `lab.py` | Hourly live runner, Claude Lab |
+| `arena/study.py`, `report.py` | The research runs |
+| `arena/web.py`, `view.py`, `page.html` | The dashboard |
+
+To repeat the research: `python -m arena.data`, then `python -m arena.study
+textbook`, `python -m arena.study seed 1 2 ... 12` and `python -m arena.study
+report`. Tests: `pytest tests`.
+
+This is an experiment, not financial advice.
