@@ -4,7 +4,7 @@ import json
 import os
 import time
 
-from flask import Blueprint, Response
+from flask import Blueprint, Response, send_from_directory
 
 from . import live, view
 
@@ -22,6 +22,15 @@ def _json(obj):
 def page():
     with open(os.path.join(HERE, "page.html"), encoding="utf-8") as f:
         return Response(f.read(), mimetype="text/html")
+
+
+@arena_bp.route("/team/")
+@arena_bp.route("/team/<name>")
+def team(name="index.html"):
+    """The live trading team: runs in the browser on Binance's public prices."""
+    if name not in ("index.html", "engine.js", "seeds.js", "feed.js", "charts.js"):
+        return Response(status=404)
+    return send_from_directory(os.path.join(HERE, "team"), name, max_age=0)
 
 
 @arena_bp.route("/data.json")

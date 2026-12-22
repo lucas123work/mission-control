@@ -88,7 +88,7 @@ dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 16px;margin:0}d
 </head>
 <body>
 <header><div class="wrap">
-  <div class="bar"><div class="brand"><span class="ring"></span>The Arena</div><a id="hub" href="/" hidden>Back to Mission Control</a><span class="pill" id="pill"><i></i><span>Loading</span></span>
+  <div class="bar"><div class="brand"><span class="ring"></span>The Arena</div><a id="hub" href="/" hidden>Back to Mission Control</a><a id="team" href="team/" hidden>Live trading team</a><span class="pill" id="pill"><i></i><span>Loading</span></span>
     <span class="seg" role="group" aria-label="Which record to show"><button id="mLive" aria-pressed="true">Live</button><button id="mReplay" aria-pressed="false">Replay 2022–26</button></span></div>
   <div class="hero"><div class="chart" id="race" role="img" aria-label="Champions Fund against coin flippers and Bitcoin"></div>
     <div class="say"><h1 id="title">Real prices, pretend money</h1><p id="sub">Loading the agents and their trades…</p></div></div>
@@ -335,7 +335,7 @@ async function beat(){try{const q=await j('live.json');if(q.error)throw 0;const 
     const o=document.activeElement?.closest('main,dialog');head();const tb=tab();if(tb=='floor')moved||late?floor():ticks();else if(!$('dlg').open&&(moved||late||tb=='league'||tb=='trades')&&!o)body(tb)}catch{if(!Q)return;Q=Q}setTimeout(beat,P.pending?3000:5000)}
 setInterval(()=>{if(!Q)return;const s=3600-Date.now()/1e3%3600|0,S=D.status;$('cd').hidden=0;$('clock').textContent=`${String(s/60|0).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;$('pill').lastChild.textContent=S.ok?`Live. Next decisions in ${s/60|0}:${String(s%60).padStart(2,'0')}`:S.msg=='starting'?'Connecting to live prices':'Live feed problem: '+S.msg},1000);
 (async()=>{try{await load()}catch(e){$('sub').textContent='The arena data did not load. Refresh to try again.';return}
-  $('hub').hidden=!/^\/arena/.test(location.pathname);if(D.phase!='live'||(D.live||[]).length<1){mode='replay';$('mReplay').setAttribute('aria-pressed',true);$('mLive').setAttribute('aria-pressed',false);if(D.phase!='live')$('mLive').disabled=true}
+  $('team').hidden=$('hub').hidden=!/^\/arena/.test(location.pathname);if(D.phase!='live'||(D.live||[]).length<1){mode='replay';$('mReplay').setAttribute('aria-pressed',true);$('mLive').setAttribute('aria-pressed',false);if(D.phase!='live')$('mLive').disabled=true}
   show();head();ob.observe(document.body);document.fonts?.ready.then(all);beat()})();
 }</script>
 </body>
