@@ -79,20 +79,35 @@ even once Printify/Shopify/TikTok pieces are wired in.
 
 ## Live trading team (`/arena/team/`)
 
-A page that runs 40 simulated traders with £10,000 each on real 5-minute
-crypto candles, in the browser. No real money and no server: it trades while it
-is open, and replays the candles it missed when it is opened again. Prices come
-from Binance, or from the Crypto.com connector when the page is opened in Claude.
+Simulated trading on real prices for 24 markets: 8 coins, 6 meme coins and 10
+US stocks (as contracts that follow the share price day and night). It runs in
+the browser. No real money, no keys and no server: when the page is opened it
+trades every candle it missed, in order and by the same rules. Prices come from
+Binance, or from the Crypto.com connector when the page is opened in Claude.
 
-Fall 10% from your best and you are out; the best are cloned and win prizes.
-Four traders only flip coins, as a check on luck. In 120 days of real prices no
-active rule made money after fees both when chosen and afterwards.
+- **Team.** 40 traders with £10,000 each, deciding every five minutes. Fall 10%
+  from your best and you are out; the best are cloned and win prizes. Four only
+  flip coins, as a check on luck. Results are also shown in 2, 6 and 24 hour blocks.
+  In 120 days of real prices none of 689 active rules made money after fees both
+  when chosen and afterwards.
+- **Solo.** One trader, one £10,000 pot, never topped up or reset. Its pot holds a
+  blend of 24 slow hourly rules, weighted by how each has done on paper. Eight more
+  ideas trade on paper only, and get money after 80 trades if clearly better than
+  the weakest rule. After fees it made about +22% in a replay of 2022 to 2024
+  (Bitcoin: +155%) and about -2% over the seven months to December 2026 (Bitcoin:
+  -42%), with only 11% to 16% of the pot invested on average. Swapping rules made almost no difference compared with leaving them alone,
+  and the older years flatter it: its markets and rules were picked with later
+  prices in view.
 
 ```
-node arena/team/train.js fetch 120      # real candles, kept in arena/cache
+node arena/team/train.js fetch 120      # real 5-minute candles, kept in arena/cache
 node arena/team/train.js family trend   # and breakout, dip, momentum, squeeze, rotate, coin
 node arena/team/train.js report         # writes seeds.js
-node tests/test_team.js
+node arena/team/train.js hours          # two years of hourly candles; "hours old" for 2022 to 2024
+node arena/team/train.js slow momentum  # and trend, breakout, coin
+node arena/team/train.js trial old      # what Solo would have made; also "recent"
+node arena/team/train.js study          # writes notebook.js, the rules and grades Solo starts from
+node tests/test_team.js                 # or add "team" or "solo" for half of it
 ```
 
 ## The Trading Arena (`/arena/`)
