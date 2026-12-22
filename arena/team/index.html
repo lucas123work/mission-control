@@ -187,13 +187,21 @@ function ok(){err=null;$('join').hidden=true;$('st').className='on'}
 
 /* ---- memory: this artifact's own store, or this browser outside Claude ---- */
 const pack=s=>{const c=JSON.stringify(s);if(c.length<175000)return c;const d=structuredClone(s);d.log=d.log.slice(-60);d.tape=d.tape.slice(0,80);d.curve=d.curve.filter((_,i)=>i%2==0||i>d.curve.length-200);return JSON.stringify(d)},newer=(a,b)=>!b||a.last>b.last||a.last==b.last&&(a.ed||0)>(b.ed||0);
-async function recall(){let l=null;try{l=JSON.parse(localStorage.getItem('trading-team-'+feed.name)||'null')}catch{}
-  if(window.claude?.use){const db=await Promise.race([window.claude.use('db'),new Promise(r=>setTimeout(r,12000,null))]);if(db)try{const d=db.doc('team/state');const s=await Promise.race([d.get(),new Promise((_,r)=>setTimeout(r,12000,Error('slow')))]);store=d;if(s.exists){const o=JSON.parse(s.data().s);if(o.feed==feed.name&&(newer(o,l)||o.start!=l?.start))l=o}
-      const b=await db.doc('team/bars').get().catch(()=>null);if(b?.exists)held=JSON.parse(b.data().s);barsAt=db.doc('team/bars');
-      d.onSnapshot(q=>{try{if(!q.exists||q.metadata.hasPendingWrites||busy||!S)return;const o=JSON.parse(q.data().s);if(o.start==S.start&&newer(o,S)&&o.last<=S.last){S=o;live();draw()}}catch{}},()=>{store=null})}catch{}}
+/* the contest that began first is the real one; within one contest, the state that has run furthest */
+const better=(a,b)=>!b||(a.start!=b.start?a.start<b.start:newer(a,b)),wait=(p,ms)=>Promise.race([p,new Promise((_,r)=>setTimeout(r,ms,Error('slow')))]);
+/* nothing is written to the shared store until a read has said for certain what is in it */
+async function recall(){let l=null;store=null;try{l=JSON.parse(localStorage.getItem('trading-team-'+feed.name)||'null')}catch{}
+  const db=window.claude?.use?await wait(window.claude.use('db'),12000).catch(()=>null):null;
+  if(db){const d=db.doc('team/state');barsAt=db.doc('team/bars');
+    try{let s;for(let k=0;k<4;k++){s=await wait(d.get(),8000);if(s.exists||!s.metadata?.fromCache)break;await new Promise(r=>setTimeout(r,1200))}
+      if(!s.exists&&s.metadata?.fromCache&&told)s=told;if(s.exists||!s.metadata?.fromCache)store=d;if(s.exists){const o=JSON.parse(s.data().s);if(o.feed==feed.name&&better(o,l))l=o}
+      const b=await wait(barsAt.get(),8000).catch(()=>null);if(b?.exists)held=JSON.parse(b.data().s)}catch{}
+    if(!watching){watching=true;d.onSnapshot(q=>{try{if(q.metadata?.hasPendingWrites||busy||!S)return;if(!q.exists){if(!q.metadata?.fromCache)store=d;return}
+      const o=JSON.parse(q.data().s);if(o.feed!=feed.name)return;if(o.start!=S.start){if(better(o,S)){told=q;S=null;store=null;start()}else store=d;return}
+      store=d;if(newer(o,S)&&o.last<=S.last){S=o;live();draw()}}catch{}},()=>{store=null;watching=false})}}
   try{const o=JSON.parse(localStorage.getItem('trading-team-bars-'+feed.name)||'null');if(o&&(!held||o.t0+o.b[0].length*BAR>held.t0+held.b[0].length*BAR))held=o}catch{}
   return l}
-let held=null,barsAt=null;const packBars=()=>{const k=Math.max(0,H.n-200);return JSON.stringify({t0:H.t0+k*BAR,b:H.b.map(r=>r.slice(k))})};
+let held=null,barsAt=null,watching=false,told=null;const packBars=()=>{const k=Math.max(0,H.n-200);return JSON.stringify({t0:H.t0+k*BAR,b:H.b.map(r=>r.slice(k))})};
 let saving=false;async function save(){const s=pack(S),bs=packBars();try{localStorage.setItem('trading-team-bars-'+feed.name,bs)}catch{}try{localStorage.setItem('trading-team-'+feed.name,s)}catch{}if(!store||saving)return;saving=true;try{await barsAt.set({s:bs});await store.set({s,at:Date.now()})}catch(e){if(/invalid|revoked|not_granted|capability/.test(e?.code||''))store=null}saving=false}
 
 /* ---- drawing ---- */
