@@ -26,8 +26,8 @@ def page():
 
 @arena_bp.route("/data.json")
 def data_json():
-    A, status = live.current()
-    return _json(view.build(A, status))
+    A, status, r = live.now()
+    return _json(view.build(A, status, F=r.F if r else None, seen=r.seen if r else None))
 
 
 @arena_bp.route("/prices.json")

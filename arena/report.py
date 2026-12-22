@@ -63,7 +63,7 @@ def build():
         "bottom_next": round(float(np.mean([s["bottom"] for s in P])), 5),
         "coin_next": round(float(np.mean([s["coin_next"] for s in P])), 5),
         "teams": {t: {f: round(float(np.sum([r["teams"][t][f] for r in R])), 1) for f in
-                      ("born", "out", "culled", "medals", "n", "wins", "pnl")} for t in st.TEAMS},
+                      ("born", "out", "culled", "medals", "n", "wins", "pnl")} for t in R[0]["teams"]},
         "by_asset": {a: [sum(r["by_asset"][a][j] for r in R) for j in range(3)] for a in R[0]["by_asset"]},
         "curve": {"ts": ts, "btc": R[SHOWN - 1]["bench"]["btc"], "basket": R[SHOWN - 1]["bench"]["basket"]},
     }

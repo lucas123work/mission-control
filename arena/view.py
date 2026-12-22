@@ -22,13 +22,65 @@ def _r(x, n=4):
     return None if x is None else round(float(x), n)
 
 
-def build(A, status=None, study=None):
+def scan(A, F):
+    """Hourly market map, and the trades that are one rule away from happening."""
+    t = len(F.mk) - 1
+    get = lambda f, n, m=0: F.get(f, n, m)[t]
+    mom, cr, vr = get("mom", 168), get("cross", 48, 168), get("volr", 720)
+    regimes = []
+    for s in range(len(NAMES)):
+        if not np.isfinite(mom[s] + cr[s]):
+            kind = "no data"
+        elif vr[s] > 1.5:
+            kind = "volatile"
+        elif mom[s] > 0.8 and cr[s] > 0:
+            kind = "rising"
+        elif mom[s] < -0.8 and cr[s] < 0:
+            kind = "falling"
+        else:
+            kind = "ranging"
+        regimes.append([kind, _r(mom[s], 2), _r(vr[s], 2)])
+    near = {}
+    for i, aid in enumerate(A.seat):
+        a = A.agents.get(aid)
+        if not a or a["team"] == "coin":
+            continue
+        g = a["g"]
+        if (A.qty[i] != 0).sum() >= g["max_pos"]:
+            continue                                   # no free slot, so nothing is about to happen
+        for side, rules in ((1, g["long"]), (-1, g["short"])):
+            if not rules:
+                continue
+            ok = np.array([F.cond(c, t, t + 1)[0] for c in rules])
+            for s in np.flatnonzero(st.POOLS[g["pool"]] & np.isfinite(F.atr[t]) & ((~ok).sum(0) == 1) & (A.qty[i] == 0)):
+                f, n, m, op, x = rules[int(np.flatnonzero(~ok[:, s])[0])]
+                v = float(F.get(f, n, m)[t, s])
+                if not np.isfinite(v):
+                    continue
+                _, lo, hi, _ = st.FEATURES[f]
+                k = (int(s), side, f, n, m, op, x)
+                e = near.setdefault(k, {"s": int(s), "side": side, "need": st.say_cond([f, n, m, op, x]), "now": _r(v, 2),
+                                        "gap": _r(abs(v - x) / (hi - lo), 4), "who": []})
+                e["who"].append(aid)
+    near = sorted(near.values(), key=lambda e: (e["gap"], -len(e["who"])))
+    out, used = [], {}
+    for e in near:                                     # at most two per market, so the list stays varied
+        k = e["s"]
+        if used.get(k, 0) < 2:
+            used[k] = used.get(k, 0) + 1
+            out.append(e)
+    return {"at": int(F.mk.ts[t]) + 3600, "map": regimes, "near": out[:12]}
+
+
+def build(A, status=None, study=None, F=None, seen=None):
     study = study or shipped("study")
     seat_of = {a: i for i, a in enumerate(A.seat) if a}
     agents = []
     for a in A.agents.values():
         row = {k: a[k] for k in ("id", "team", "name", "parent", "gen", "born", "died", "cause", "kids", "medals", "prizes",
                                  "n", "wins", "mdd", "seat", "idea")}
+        if a.get("card"):
+            row["card"] = a["card"]
         row.update(nav=_r(a["nav"]), pnl=_r(a["pnl"], 2), how=st.describe(a["g"]), replay=None)
         i = seat_of.get(a["id"])
         if i is not None:
@@ -56,6 +108,8 @@ def build(A, status=None, study=None):
         "replay": {"ts": study["curve"]["ts"][:n], **wk, "btc": study["curve"]["btc"][:n], "basket": study["curve"]["basket"][:n]},
         "live": A.live_curve, "fund": A.fund["members"], "agents": agents, "events": A.events[-500:][::-1],
         "tape": A.tape[-400:][::-1], "seasons": [{k: s.get(k) for k in ("n", "ts", "medals", "phase", "persist")} for s in A.seasons],
+        "blocked": A.blocked[-60:][::-1], "briefs": A.briefs[-14:][::-1], "desk": shipped("desk"), "seen": seen or {},
+        "scan": scan(A, F) if live and F is not None and int(F.mk.ts[-1]) == A.last_ts else None,
         "study": {k: v for k, v in study.items() if k != "curve"},
     }
 

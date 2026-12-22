@@ -218,6 +218,9 @@ def describe(g):
     out.append(s + f". Up to {g['max_pos']} positions, {g['risk'] * 100:.1f}% risk each, "
                + {"all": "any market", "crypto": "crypto only", "stock": "shares only",
                   "macro": "shares, gold and FX"}[g["pool"]] + ".")
+    if g.get("wall"):
+        out.append(f"Risk wall: no new trades after losing {g['wall']['day'] * 100:g}% in a day, "
+                   f"out for good at {g['wall']['halt'] * 100:.0f}% below its peak.")
     return " ".join(out)
 
 
@@ -350,8 +353,10 @@ TEAMS = {
     "squeeze":  ("Squeeze Squad", "Wait for quiet markets, trade the burst", squeeze),
     "invent":   ("Inventors", "No human rules: random ideas evolved by survival", invent),
     "claude":   ("Claude Lab", "Strategies written by Claude, an AI model", claude),
+    "desk":     ("Desk Traders", "Tested rule cards behind a hard risk wall. Live only", None),
     "coin":     ("Coin Flippers", "Pure luck. The control group every winner must beat", coinflip),
 }
+BRED = [t for t in TEAMS if t not in ("desk", "coin")]        # the teams that evolve
 
 
 # ---------------------------------------------------------------- evolution

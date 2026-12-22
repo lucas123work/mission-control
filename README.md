@@ -105,7 +105,27 @@ Two rules (retiring idle agents, and at most 8 living relatives per family) were
 added after a first run showed agents surviving by never trading. The whole
 study was then rerun; the conclusion did not change.
 
-**Running it live.** It trades once an hour while the app is running. If the
+**The Trading Desk.** A ninth team that opens with live trading. 264 exact rules
+(trend, mean reversion, breakout, momentum) were tested on 2022-26 with a 0.10%
+fee and at least 0.10% slippage per side. Finalists were chosen on the first 70%
+of history, then faced four gates: profit on the unseen last 30%, profit after
+costs, a t-score above 3 over 100+ trades, and a deflated Sharpe ratio above
+0.95. A separate check rebuilds every fill and profit from raw prices and
+replays with the future hidden. **None passed all four.** Those that passed the
+first two, over 100+ trades, trade on trial with one seat per distinct idea. They
+sit behind a risk wall in plain code: 0.5% of the pot at risk per trade, 3
+positions at most, no new trades after losing 2% in a day, and out for good at
+1.5x their worst fall in testing. The desk also retires strategies whose live
+results fall clearly below their tests, and writes a brief at 07:00 UTC.
+
+The last 30% is unseen by the ranking, not by the author: the earlier arena
+research had already covered those years. Only live results are a clean test.
+Funding rates, order-book depth and news are not used; the free feed has no
+history for them.
+
+**Running it live.** Agents decide once an hour, when each bar closes, and fill at
+the new hour's opening price. Stops are watched all hour, so the Live floor shows
+entries and stop-outs within seconds. If the
 server sleeps, it plays every missed hour in order when it wakes up. State is
 kept in `arena/live_state.json.gz` and, when `SUPABASE_URL`/`SUPABASE_KEY` are
 set, in row 2 of the existing `hub_state` table (the hub uses row 1).
@@ -123,7 +143,11 @@ set, in row 2 of the existing `hub_state` table (the hub uses row 1).
 | `arena/engine.py` | Broker, eliminations, clones, prizes |
 | `arena/live.py`, `lab.py` | Hourly live runner, Claude Lab |
 | `arena/study.py`, `report.py` | The research runs |
+| `arena/desk.py` | Rule cards, the four gates, the independent check |
 | `arena/web.py`, `view.py`, `page.html` | The dashboard |
+
+To repeat the desk's tests: `python -m arena.desk run K` for K = 0 to 3, then
+`check K` for K = 0 to 3, then `python -m arena.desk report`.
 
 To repeat the research: `python -m arena.data`, then `python -m arena.study
 textbook`, `python -m arena.study seed 1 2 ... 12` and `python -m arena.study

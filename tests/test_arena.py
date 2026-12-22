@@ -174,7 +174,8 @@ def test_validate_rejects_nonsense_and_forces_a_way_out():
 
 def test_mutants_are_always_valid():
     r = np.random.default_rng(0)
-    for name, (_, _, make) in st.TEAMS.items():
+    for name in st.BRED + ["coin"]:
+        make = st.TEAMS[name][2]
         g = make(r)
         for _ in range(60):
             g = st.mutate(g, r, free=True)

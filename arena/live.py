@@ -13,13 +13,14 @@ import time
 
 import numpy as np
 
-from . import data, lab
+from . import data, desk, lab
 from .data import HOUR
 from .engine import Arena
 from .strategies import Features
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SEED = os.path.join(HERE, "seed", "state.json.gz")          # population bred on 2022-26 history
+DESK = os.path.join(HERE, "seed", "desk.json.gz")            # rule cards and their test results
 STATE = os.environ.get("ARENA_STATE", os.path.join(HERE, "live_state.json.gz"))
 WARMUP = 3000                                                # bars needed before indicators settle
 DB_ROW = 2                                                   # the hub itself uses row 1
@@ -49,6 +50,11 @@ class Runner:
         self.status = {"ok": False, "msg": "starting", "at": 0}
         self.saved_error = None
         self.owner, self.fetching = True, False
+        self.F = None                                        # indicators up to the arena's last bar
+        self.bar, self.bar_ts, self.bar_at = None, 0, 0.0    # the hour in progress
+        self.now, self.now_at, self.px = None, 0.0, None     # the arena including that hour
+        self.seen = {}                                       # when each trade was first noticed
+        self.lock = threading.Lock()
 
     # ------------------------------------------------------------ storage
 
@@ -118,12 +124,14 @@ class Runner:
         # hour, and a crash part-way leaves the last good state untouched.
         A = Arena.load(json.loads(json.dumps(self.arena.dump())))
         if A.phase != "live":
-            A.go_live(int(m.ts[t0]), m.o[t0])
+            A.go_live(int(m.ts[t0]), m.o[t0], desk.deck(_read(DESK)["cards"]))
         seasons = len(A.seasons)
-        A.run(m, Features(m), t0, len(m))
+        F = Features(m)
+        A.run(m, F, t0, len(m))
         if len(A.seasons) > seasons:
             lab.ask(A)                                       # new Claude strategies join next Monday
-        self.arena = A
+        with self.lock:
+            self.arena, self.F, self.now = A, F, None
         self.save()
         return len(m) - t0
 
@@ -134,11 +142,12 @@ class Runner:
                     self.load()
                 if not self.tick() and self.market is None:
                     self._extend(self.arena.last_ts)         # restarted mid-hour: charts still need prices
+                self.view()
                 self.status = {"ok": True, "msg": self.saved_error or "", "at": int(time.time())}
             except Exception as e:
                 self.status = {"ok": False, "msg": str(e)[:200], "at": int(time.time())}
                 print("arena:", e)
-            time.sleep(20 if self.status["ok"] else 60)
+            time.sleep(10 if self.status["ok"] else 60)
 
     def follow_prices(self):
         """True while hourly prices for the charts are still on their way.
@@ -160,19 +169,60 @@ class Runner:
                     print("arena: hourly prices unavailable:", e)
                 finally:
                     self.fetching = False
+            if self.market is not None and last - int(self.market.ts[-1]) <= 6 * HOUR:
+                work()                                       # an hour or so takes a moment: stay in step
+                return int(self.market.ts[-1]) < last
             threading.Thread(target=work, daemon=True).start()
-        return behind
+        return bool(behind)
 
-    # --------------------------------------------------------------- quotes
+    # ------------------------------------------------- the hour in progress
+
+    def _forming(self, ts):
+        """Open, high, low and latest price of the hour that starts at `ts`."""
+        if self.bar_ts != ts or time.time() - self.bar_at > 30:
+            m = self.feed.fetch_live(ts, ts)
+            self.bar, self.bar_ts, self.bar_at = [getattr(m, k)[-1].copy() for k in "ohlc"], ts, time.time()
+        px = self.feed.fetch_prices()
+        self.px = px
+        prev = self.F.mk.c[-1]
+        o, h, l, c = (np.where(np.isfinite(x), x, prev) for x in self.bar)
+        if time.time() < ts + HOUR:                          # newer than the bar, so it can only stretch it
+            c = np.where(np.isfinite(px), px, c)
+            h, l = np.fmax(h, c), np.fmin(l, c)
+        return o, h, l, np.nan_to_num(c)
+
+    def view(self, max_age=4):
+        """The arena as of this moment: orders decided on the hour are filled at that hour's real
+        opening price and stops trigger as soon as the price crosses them. Rebuilt from the last
+        closed hour each time, so when the hour closes the permanent record comes out the same."""
+        with self.lock:
+            A = self.arena
+            if A is None or A.phase != "live":
+                return A
+            if self.now is not None and time.time() - self.now_at < max_age and self.now.last_ts == A.last_ts:
+                return self.now
+            if self.F is None or int(self.F.mk.ts[-1]) != A.last_ts:
+                m = self.market
+                if m is None or int(m.ts[-1]) != A.last_ts:   # still downloading, or an hour is being played
+                    return A
+                self.F = Features(m)
+            B = A.peek(self.F, *self._forming(A.last_ts + HOUR))
+            watching = time.time() - self.now_at < 120       # otherwise it may have happened while nobody looked
+            self.now, self.now_at = B, time.time()
+            for t in (B.tape[len(A.tape):] if len(B.tape) >= len(A.tape) else B.tape[-50:]) if watching else []:
+                self.seen.setdefault(f"{t[0]}-{t[1]}-{t[4]}", int(self.now_at))
+            if len(self.seen) > 2000:
+                self.seen = dict(list(self.seen.items())[-1000:])
+            return B
 
     def quote(self):
-        """Pots marked to the last traded price (between hourly decisions)."""
-        px = self.feed.fetch_prices()
-        A = self.arena
-        eq = A.cash + A.qty @ np.nan_to_num(px)
-        nav = A.nav * eq / np.where(A.eq > 0, A.eq, 1)
-        return {"t": int(time.time()), "px": [None if not np.isfinite(p) else float(p) for p in px],
-                "pots": {str(a): [round(float(eq[i]), 2), round(float(nav[i]), 5)] for i, a in enumerate(A.seat) if a}}
+        """The small, frequent message: prices, pots, and `v`, which changes whenever a trade happens."""
+        B = self.view()
+        if self.px is None:
+            self.px = self.feed.fetch_prices()
+        return {"t": int(time.time()), "px": [None if not np.isfinite(p) else float(f"{p:.6g}") for p in self.px],
+                "v": f"{B.last_ts}-{B.totals['trades']}-{int((B.qty != 0).sum())}-{len(B.events)}",
+                "pots": {str(a): [round(float(B.eq[i]), 2), round(float(B.nav[i]), 5)] for i, a in enumerate(B.seat) if a}}
 
 
 _runner = None
@@ -196,6 +246,18 @@ def start():
     return _runner
 
 
+def now():
+    """(arena including the hour in progress, status, runner). Falls back to the last closed hour."""
+    A, status = current()
+    r = _runner
+    if r is not None and r.arena is not None:
+        try:
+            return r.view(), status, r
+        except Exception as e:
+            print("arena: hour in progress unavailable:", e)
+    return A, status, r
+
+
 def current():
     """The arena as this worker should show it."""
     r = _runner
@@ -206,6 +268,7 @@ def current():
         if getattr(r, "mt", None) != mt:
             r.arena, r.mt = Arena.load(_read(STATE)), mt
             r.status = {"ok": time.time() - mt < 2 * HOUR, "msg": "", "at": int(mt)}
+        r.follow_prices()                                    # so every worker shows the hour in progress
     if r.arena is None:
         return Arena.load(_read(SEED)), r.status
     return r.arena, r.status

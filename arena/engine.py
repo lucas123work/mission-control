@@ -8,6 +8,7 @@ Each hourly bar:
 Every Monday 00:00 UTC empty seats are refilled, mostly with clones of winners.
 Every 4th Monday is a season end: prizes, cull, and a new Champions Fund.
 """
+import copy
 import math
 
 import numpy as np
@@ -32,6 +33,7 @@ RULES = {
     "immigrants": 0.15,       # share of empty seats given to brand-new ideas
     "fee": 0.0010,            # exchange fee per side
     "borrow": 0.10,           # yearly cost of holding a short
+    "desk_seats": 10,         # extra seats opened for the Trading Desk when live trading starts
 }
 SLIP = np.array([{"crypto": 0.0005, "gold": 0.0005, "fx": 0.0003, "stock": 0.0015}[c] for c in CLASSES])
 S = len(NAMES)
@@ -59,7 +61,7 @@ def score(a):
 
 class Arena:
     ARR = {"qty": (S,), "epx": (S,), "stop": (S,), "best": (S,), "ets": (S,), "efee": (S,),
-           "pin": (S,), "pout": (S,), "cash": (), "eq": (), "nav": (), "peak": ()}
+           "pin": (S,), "pout": (S,), "cash": (), "eq": (), "nav": (), "peak": (), "day0": ()}
 
     def __init__(self, seed=0, rules=None, static=None):
         """`static`: list of (name, genome) to run with no evolution (textbook lab)."""
@@ -88,10 +90,17 @@ class Arena:
         self.phase = "replay"
         self.live_curve = []            # hourly [ts, fund, coin flippers, everyone else, bitcoin]
         self.queue = []                 # genomes from the live Claude Lab awaiting a seat
+        self.desk = []                  # gate-tested rule cards for the Trading Desk (live only)
+        self.blocked = []               # orders the risk wall refused: [ts, agent, asset or None, why]
+        self.briefs = []                # one plain-English report a day
         self.sig = None
         if self.static:
             for i, (nm, g) in enumerate(static):
                 self._seat_agent(i, "static", g, None, 0, name=nm)
+
+    @property
+    def slip(self):
+        return np.maximum(SLIP, self.R.get("min_slip", 0.0))
 
     # ----------------------------------------------------------- population
 
@@ -110,7 +119,7 @@ class Arena:
         for k in self.ARR:
             getattr(self, k)[i] = 0
         self.cash[i] = self.eq[i] = self.R["pot"]
-        self.nav[i] = self.peak[i] = 1.0
+        self.nav[i] = self.peak[i] = self.day0[i] = 1.0
         self.seat[i] = aid
         self.totals["born"] += 1
         self.totals["clones"] += bool(p)
@@ -123,7 +132,7 @@ class Arena:
             del self.events[:1000]
 
     def populate(self, ts):
-        teams = [t for t in st.TEAMS if t != "coin"]
+        teams = st.BRED
         i = 0
         for k in range(self.R["seats"] - self.R["coin_seats"]):
             t = teams[k % len(teams)]
@@ -145,15 +154,20 @@ class Arena:
         r, R = self.rng, self.R
         empty = [i for i, a in enumerate(self.seat) if a is None]
         coins = sum(1 for a in self.seat if a and self.agents[a]["team"] == "coin")
-        size = {t: 0 for t in st.TEAMS if t != "coin"}
+        desk = sum(1 for a in self.seat if a and self.agents[a]["team"] == "desk")
+        size = {t: 0 for t in st.BRED}
         for a in self.living():
-            size[a["team"]] += 1
-        ranked = sorted(((score(a), a) for a in self.living() if (score(a) or 0) > 0), key=lambda x: -x[0])
+            if a["team"] in size:
+                size[a["team"]] += 1
+        ranked = sorted(((score(a), a) for a in self.living() if a["team"] in size and (score(a) or 0) > 0), key=lambda x: -x[0])
         elite = [a for _, a in ranked[: max(4, len(size) * 2)]]
         for i in empty:
             if coins < R["coin_seats"]:
                 self._seat_agent(i, "coin", st.coinflip(r), None, ts)
                 coins += 1
+                continue
+            if self.phase == "live" and desk < R.get("desk_seats", 0) and self._seat_desk(i, ts):
+                desk += 1
                 continue
             if self.queue:
                 q = self.queue.pop(0)
@@ -189,6 +203,21 @@ class Arena:
                 self._event(ts, "born", aid, "Fresh recruit")
             size[t] += 1
 
+    def _seat_desk(self, i, ts):
+        """Next unused rule card, from the family of the desk's best agent when there is one.
+        Desk agents are never mutated: a changed rule would be an untested rule."""
+        deck = [c for c in self.desk if not c["used"]]
+        if not deck:
+            return None
+        best = max((a for a in self.living() if a["team"] == "desk" and (score(a) or 0) > 0), key=score, default=None)
+        kin = [c for c in deck if best and c["fam"] == best["card"]["fam"]]
+        c = (kin or deck)[0]
+        c["used"] = 1
+        aid = self._seat_agent(i, "desk", copy.deepcopy(c["g"]), best["id"] if kin else None, ts, idea=c["name"])
+        self.agents[aid]["card"] = {k: c[k] for k in ("fam", "gates", "train", "test", "t", "n", "avg", "sd", "dsr", "mdd")}
+        self._event(ts, "clone" if kin else "born", aid, f"Seated on trial: {c['name']}")
+        return aid
+
     # -------------------------------------------------------------- trading
 
     def _open(self, i, s, side, px, ts, atr):
@@ -199,7 +228,7 @@ class Arena:
         notional = min(w * self.eq[i], self.eq[i] / (1 + 2 * self.R["fee"]) - gross)   # never borrow to buy
         if notional < 20:
             return
-        fill = px * (1 + side * SLIP[s])
+        fill = px * (1 + side * self.slip[s])
         q = side * notional / fill
         fee = notional * self.R["fee"]
         self.qty[i, s], self.epx[i, s], self.ets[i, s] = q, fill, ts
@@ -212,7 +241,7 @@ class Arena:
         a = self.agents[self.seat[i]]
         q, e = self.qty[i, s], self.epx[i, s]
         side = 1 if q > 0 else -1
-        fill = px * (1 - side * SLIP[s])
+        fill = px * (1 - side * self.slip[s])
         fee = abs(q) * fill * self.R["fee"]
         self.cash[i] += q * fill - fee
         pnl = q * (fill - e) - fee - self.efee[i, s]
@@ -309,6 +338,8 @@ class Arena:
                 self.live_curve.append([ts + HOUR] + [round(x, 5) for x in self.group_navs()] + [float(mk.c[t, 0])])
                 if len(self.live_curve) > 6000:
                     self.live_curve = self.live_curve[1::2]
+                if (ts + HOUR) % 86400 == 7 * HOUR:
+                    self._brief(ts + HOUR)
         self._sync()
 
     def _load_signals(self, F, a, b):
@@ -327,8 +358,16 @@ class Arena:
                 self.hold[i], self.prio[i] = g["hold"], g["prio"]
 
     def _bar(self, mk, F, t, ts, rankp):
-        o, h, l, c = mk.o[t], mk.h[t], mk.l[t], np.nan_to_num(mk.c[t])
-        atr, atr_prev = F.atr[t], F.atr[t - 1] if t else F.atr[t]
+        h, l = mk.h[t], mk.l[t]
+        self._trade(F, t, ts, mk.o[t], h, l, np.nan_to_num(mk.c[t]))
+        self._decide(F, t, ts, h, l, rankp)
+
+    def _trade(self, F, t, ts, o, h, l, c):
+        """Fills, stops, marking and eliminations for bar t. Reads indicators only up to
+        t - 1, so the live page can also call it on the hour still in progress."""
+        atr_prev = F.atr[t - 1] if t else F.atr[t]
+        if ts % 86400 == 0 or not self.day0.all():
+            self.day0 = np.where((ts % 86400 == 0) | (self.day0 == 0), self.nav, self.day0)
         # 1. fills at the open
         for i, s in np.argwhere((self.pout > 0) & (self.qty != 0)):
             a = self.agents[self.seat[i]]
@@ -376,6 +415,25 @@ class Arena:
                     self._flatten(i, c, ts, "Eliminated: pot liquidated")
                     self._kill(i, ts, "eliminated", f"Fell {100 * (1 - self.nav[i] / self.peak[i]):.0f}% from its peak, "
                                                     f"out with £{self.eq[i]:,.0f}")
+            for i in np.flatnonzero(out > 0.02):         # the desk's own, tighter limit
+                w = self._wall(i)
+                if w and out[i] >= w["halt"]:
+                    self._flatten(i, c, ts, "Risk wall: drawdown limit")
+                    self._kill(i, ts, "eliminated", f"Risk wall: hit its {w['halt'] * 100:.0f}% drawdown limit, "
+                                                    f"out with £{self.eq[i]:,.0f}")
+
+    def _wall(self, i):
+        """Hard limits written into the genome. Plain numbers: nothing can talk past them."""
+        return self.agents[self.seat[i]]["g"].get("wall") if self.seat[i] else None
+
+    def _block(self, ts, i, s, why):
+        who = self.seat[i]
+        if self.phase == "live" and not any(b[1] == who and b[2] == s and b[0] // 86400 == ts // 86400 for b in self.blocked):
+            self.blocked.append([int(ts), who, s, why])      # the same refusal is noted once a day
+            del self.blocked[:-300]
+
+    def _decide(self, F, t, ts, h, l, rankp):
+        atr = F.atr[t]
         # 4. trailing stops, then decisions for the next open
         pos = self.qty != 0
         if pos.any() and self.trail.any():
@@ -397,7 +455,15 @@ class Arena:
             keep = idx[np.argsort(-rk[idx] * self.prio[i] * want[i, idx], kind="stable")][: max(room[i], 0)]
             m = np.zeros(S, bool)
             m[keep] = True
+            if self._wall(i):
+                for s in np.flatnonzero((want[i] != 0) & ~m):
+                    self._block(ts + HOUR, i, int(s), f"Already at its limit of {self.maxpos[i]} positions")
             want[i] = np.where(m, want[i], 0)
+        for i in np.flatnonzero(self.nav <= self.day0 * 0.98):
+            w = self._wall(i)
+            if w and want[i].any() and self.nav[i] <= self.day0[i] * (1 - w["day"]):
+                self._block(ts + HOUR, i, None, f"Down {100 * (1 - self.nav[i] / self.day0[i]):.1f}% today: no new trades until midnight UTC")
+                want[i] = 0
         self.pin = want.astype(float)
 
     # ------------------------------------------------------------ evolution
@@ -417,6 +483,27 @@ class Arena:
         return (self.fund["nav"] * (1 + sum(gain(m) for m in self.fund["members"]) / self.R["fund_size"]),
                 self.coin["nav"] * (1 + avg(coin)), self.field["nav"] * (1 + avg(rest)))
 
+    def _brief(self, now):
+        """The morning report, 07:00 UTC: what happened in the last 24 hours."""
+        t0 = max(now - 86400, self.live_from)
+        shut = [t for t in self.tape if t[7] >= t0]
+        shut = [t for t in shut if not t[9].startswith("Replay ended")]
+        opened = sum(t[4] >= t0 for t in shut) + int(((self.qty != 0) & (self.ets >= t0)).sum())
+        old = [r for r in self.live_curve if r[0] <= t0]
+        a, b = old[-1] if old else self.live_curve[0], self.live_curve[-1]
+        by = sorted(shut, key=lambda t: t[10])
+        new = [e for e in self.events if e[0] >= t0]
+        desk = [x for x in self.living() if x["team"] == "desk"]
+        self.briefs.append({
+            "ts": int(now), "from": int(t0), "opened": opened, "closed": len(shut), "won": sum(t[10] > 0 for t in shut),
+            "pnl": round(sum(t[10] for t in shut), 2), "best": by[-1] if by and by[-1][10] > 0 else None,
+            "worst": by[0] if by and by[0][10] < 0 else None,
+            "move": {k: round(b[j] / a[j] - 1, 5) for j, k in enumerate(("fund", "coin", "field", "btc"), 1)},
+            "desk": round(float(np.mean([x["nav"] for x in desk])) - 1, 5) if desk else None,
+            "blocked": sum(x[0] >= t0 for x in self.blocked), "out": sum(e[1] == "eliminated" for e in new),
+            "retired": sum(e[1] == "culled" for e in new), "born": sum(e[1] in ("born", "clone") for e in new)})
+        del self.briefs[:-30]
+
     def _fund_picks(self, ranked):
         R = self.R
         return [a["id"] for sc, a in ranked if sc > R["fund_score"] and len(a["wk"]) >= R["fund_weeks"]][: R["fund_size"]]
@@ -431,6 +518,13 @@ class Arena:
         for a in seats:
             self.agents[a]["wk"].append(round(math.log(self.agents[a]["nav"] / self._wk0[a]), 6))
         self.weeks += 1
+        for i, aid in enumerate(self.seat):      # decay watch: live results clearly below the card's own backtest
+            a = self.agents[aid] if aid else None
+            if a and a.get("card") and len(a["trades"]) >= 20:
+                got, c = float(np.mean([t[11] for t in a["trades"]])), a["card"]
+                if got < c["avg"] - 2 * c["sd"] / math.sqrt(len(a["trades"])):
+                    self._flatten(i, px, ts, "Retired: strategy stopped working")
+                    self._kill(i, ts, "culled", f"Decay watch: averaged {got * 100:+.1f}% a trade live against {c['avg'] * 100:+.1f}% in testing")
         if self.weeks % self.R["season_weeks"] == 0:
             self._season(ts, px)
         self._refill(ts)
@@ -488,8 +582,9 @@ class Arena:
         self.seasons.append({"n": num, "ts": ts, "medals": medals, "fund": picks, "teams": teams, "start": start,
                              "phase": self.phase})
 
-    def go_live(self, ts, px):
-        """History ends, live begins: same agents, same brains, every pot back to £10,000."""
+    def go_live(self, ts, px, desk=()):
+        """History ends, live begins: same agents, same brains, every pot back to £10,000.
+        `desk`: rule cards that survived testing; the Trading Desk opens with the first of them."""
         self._sync()
         for i, aid in enumerate(self.seat):
             if not aid:
@@ -516,12 +611,50 @@ class Arena:
         self.coin = {"nav": 1.0, "curve": []}
         self.field = {"nav": 1.0, "curve": []}
         self._event(ts, "live", None, "Live trading opened. Every pot reset to £10,000")
+        self.desk = copy.deepcopy(list(desk))
+        extra = min(self.R.setdefault("desk_seats", RULES["desk_seats"]), len(self.desk))
+        if extra:
+            n = len(self.seat)
+            for k, sh in self.ARR.items():
+                setattr(self, k, np.concatenate([getattr(self, k), np.zeros((extra, *sh))]))
+            self.seat += [None] * extra
+            for i in range(n, n + extra):
+                self._seat_desk(i, ts)
         self._sync()
+
+    def fork(self):
+        """A cheap copy to play the hour in progress on, leaving the real record untouched."""
+        B = Arena.__new__(Arena)
+        B.__dict__.update(self.__dict__)
+        for k in self.ARR:
+            setattr(B, k, getattr(self, k).copy())
+        for k in ("why", "agents", "_wk0"):
+            setattr(B, k, dict(getattr(self, k)))
+        for aid in self.seat:
+            if aid:
+                a = self.agents[aid]
+                B.agents[aid] = {**a, "trades": list(a["trades"]), "curve": list(a["curve"]), "wk": list(a["wk"])}
+        for k in ("seat", "events", "tape", "live_curve", "seasons", "totals", "by_asset", "fund", "coin", "field", "queue", "desk",
+                  "blocked", "briefs", "rng"):
+            setattr(B, k, copy.deepcopy(getattr(self, k)) if k in ("rng", "by_asset", "fund", "coin", "field", "desk", "seasons")
+                    else copy.copy(getattr(self, k)))
+        B.sig = None
+        return B
+
+    def peek(self, F, o, h, l, c):
+        """This arena as it stands partway through the next hour, given that hour's bar so far.
+        Uses the very same fills and stops as the real thing, so nothing shown is guesswork."""
+        B, ts = self.fork(), self.last_ts + HOUR
+        if hour_of_week(ts) == 0:
+            B._monday(ts, o)
+        B._trade(F, len(F.mk), ts, o, h, l, c)
+        B._sync()
+        return B
 
     # ---------------------------------------------------------- persistence
 
     PLAIN = ["seat", "next_id", "weeks", "last_ts", "events", "tape", "totals", "by_asset", "seasons", "fund",
-             "coin", "field", "phase", "queue", "R", "static", "live_curve"]
+             "coin", "field", "phase", "queue", "R", "static", "live_curve", "desk", "blocked", "briefs"]
 
     def dump(self, dead_keep=400):
         """JSON-safe snapshot. Old eliminated agents are thinned to their summary."""
@@ -545,10 +678,10 @@ class Arena:
     def load(cls, d):
         self = cls.__new__(cls)
         for k in cls.PLAIN:
-            setattr(self, k, d[k])
+            setattr(self, k, d[k] if k in d else [])        # states saved before the desk existed
         self.agents = {int(k): v for k, v in d["agents"].items()}
         for k in cls.ARR:
-            setattr(self, k, np.array(d["arrays"][k], dtype=float))
+            setattr(self, k, np.array(d["arrays"].get(k, d["arrays"]["nav"]), dtype=float))
         self.why = {(i, s): w for i, s, w in d["why"]}
         self._wk0 = {int(a): v for a, v in d["wk0"]}
         self.rng = np.random.default_rng()
