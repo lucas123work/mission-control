@@ -248,7 +248,7 @@ function watch(){if(!vault||watching)return;watching=true;const d=vault.doc('tea
   box.contest=d;if(newer(o,S)&&o.last<=S.last){S=o;live();draw()}}catch{}},()=>{delete box.contest;watching=false})}
 const longer=(a,b)=>!b||a.end>b.end,bars=(h,u,n)=>{const k=Math.max(0,h.n-n);return JSON.stringify({feed:feed.name,end:h.t0+h.n*u,t0:h.t0+k*u,b:h.b.map(r=>r.slice(k))})},was={};
 async function put(k,c){if(was[k]==c)return;try{localStorage.setItem(V2+feed.name+k,c)}catch{}if(!box[k]){was[k]=c;return}try{await box[k].set({s:c,at:Date.now()});was[k]=c}catch(e){if(/invalid|revoked|not_granted|capability/.test(e?.code||''))delete box[k]}}
-let saving=false;async function save(){if(saving||!S||!H)return;saving=true;const j=[['bars',bars(H,BAR,168)],['contest',pack(S)]];if(L&&HS&&was.soloAt!=L.last)j.unshift(['hours',bars(HS,HOUR,170)],['solo',JSON.stringify(L)]);for(const[k,c]of j)await put(k,c);if(L)was.soloAt=L.last;saving=false}
+let saving=false;async function save(){if(saving||!S||!H)return;saving=true;const j=[['candles',bars(H,BAR,168)],['contest',pack(S)]];if(L&&HS&&was.soloAt!=L.last)j.unshift(['hours',bars(HS,HOUR,170)],['solo',JSON.stringify(L)]);for(const[k,c]of j)await put(k,c);if(L)was.soloAt=L.last;saving=false}
 
 /* ---- drawing ---- */
 let look,ch,cs,rc,rs=[],drawn='',lines=[];const off=-new Date().getTimezoneOffset()*60;
@@ -321,7 +321,7 @@ function trouble(e){err=e||{};const c=err.code||'',j=$('join'),st=$('st');st.cla
 
 /* ---- start ---- */
 let beating=false;
-async function start(){if(busy)return;busy=true;try{feed=feed||await FEED.open();speak('prices',`Connecting to ${feed.near} for live prices.`);const l=await recall('contest',better),[hb,sl,hh]=await Promise.all([recall('bars',longer),recall('solo',better),recall('hours',longer)]);
+async function start(){if(busy)return;busy=true;try{feed=feed||await FEED.open();speak('prices',`Connecting to ${feed.near} for live prices.`);const l=await recall('contest',better),[hb,sl,hh]=await Promise.all([recall('candles',longer),recall('solo',better),recall('hours',longer)]);
     S=l;L=sl;H=hb?new TE.Hist(hb.t0,hb.b):null;HS=hh?new TE.Hist(hh.t0,hh.b,1,HOUR):null;$('phase').textContent='Catching up';
     const from=S?.last,five=await pull('5m',S?S.last-BAR:Date.now()-(TE.WARM+290)*BAR),had=S?.runs||0;let n=await bridge(five);if(!H||H.t0+H.n*BAR<firstOf(five)){const f=firstOf(five),r=(await pull('15m',f-150*BAR)).map(l=>TE.split(l.filter(r=>r[0]<f),3).filter(r=>r[0]<f));merge(five.map((l,s)=>r[s].concat(l)))}else merge(five);
     if(!S){let i=Math.max(TE.WARM,H.n-288);while(i<H.n-1&&TE.rough(H,i))i++;S=TE.fresh(H.t0+i*BAR,[...SEEDS.seeds].filter(s=>s.g.fam!='coin').map(s=>s.g).concat(SEEDS.seeds.filter(s=>s.g.fam=='coin').map(s=>s.g)));S.feed=feed.name;S.first=Date.now()}
