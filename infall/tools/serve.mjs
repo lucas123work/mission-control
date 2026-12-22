@@ -1,0 +1,4 @@
+/* serve.mjs: opens www/ on this computer, at http://localhost:4173 */
+import { createServer } from "node:http"; import { readFileSync } from "node:fs"; import { join, dirname, normalize, extname } from "node:path"; import { fileURLToPath } from "node:url";
+const www = join(dirname(fileURLToPath(import.meta.url)), "..", "www"), T = { ".js": "text/javascript", ".css": "text/css", ".html": "text/html", ".png": "image/png", ".woff2": "font/woff2", ".webmanifest": "application/manifest+json", ".txt": "text/plain" };
+createServer((q, r) => { let p = normalize(decodeURIComponent(q.url.split(/[?#]/)[0])).replace(/^(\.\.[/\\])+/, ""); if (p.endsWith("/")) p += "index.html"; try { const b = readFileSync(join(www, p)); r.writeHead(200, { "content-type": T[extname(p)] || "application/octet-stream" }); r.end(b); } catch { r.writeHead(404); r.end("Not here"); } }).listen(4173, "127.0.0.1", () => console.log("http://localhost:4173"));

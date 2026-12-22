@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Infall</title>
+<meta name="description" content="One next step, five small habits and a black hole that grows with you. Works offline. Everything stays on your device.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Infall">
+<meta name="theme-color" content="#020207">
+<link rel="stylesheet" href="app.css">
+</head>
+<body class="boot">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<g id="i-now" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4.4"/><path d="M8 13.600c-3.600 1.700-6 3.400-5.500 4.300.7 1.200 6-.6 11.800-4s9.900-7 9.200-8.200c-.5-.9-3.400-.2-7.100 1.5"/></g>
+<g id="i-do" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="m8.200 12.300 2.700 2.700 5-5.7"/></g>
+<g id="i-quests" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="16" r="4.6"/><path d="M12.200 11.800 20.500 3.500M8.500 8.500 13 4M15.500 15.500 20 11"/></g>
+<g id="i-progress" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m5 20 7-6 7 6M5 13.500l7-6 7 6M9.500 5.200 12 3l2.500 2.2"/></g>
+<g id="i-globe" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.7"/><path d="M3.500 12h17M12 3.300c2.400 2.500 3.600 5.400 3.600 8.700s-1.200 6.200-3.600 8.700c-2.400-2.500-3.600-5.400-3.600-8.700s1.200-6.200 3.600-8.700z"/></g>
+<g id="i-plus" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></g>
+<g id="i-minus" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14"/></g>
+<g id="i-x" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></g>
+<g id="i-check" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5.500 12.500 10 17l8.500-9.5"/></g>
+<g id="i-chevron" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5.500 6.500 6.500L9 18.5"/></g>
+<g id="i-swap" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19.500 12a7.500 7.500 0 0 1-13 5.100M4.500 12a7.500 7.500 0 0 1 13-5.100M17.800 3.300v3.900h-3.900M6.200 20.700v-3.900h3.9"/></g>
+<g id="i-list" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6.500h11M9 12h11M9 17.500h11M4.500 6.500h.01M4.500 12h.01M4.500 17.500h.01"/></g>
+<g id="i-info" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 7.800h.01"/></g>
+<g id="i-link" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M13.500 5H19v5.500M19 5l-8.500 8.500M10 6H5.500v12.500H18V14"/></g>
+<g id="i-sun" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 3v1.800M12 19.200V21M3 12h1.800M19.200 12H21M5.600 5.600l1.300 1.300M17.100 17.100l1.300 1.300M18.400 5.600l-1.300 1.300M6.900 17.100l-1.300 1.3"/></g>
+<g id="i-moon" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M20 14.400A8.300 8.300 0 1 1 9.700 4 6.700 6.700 0 0 0 20 14.400z"/></g>
+<g id="i-bolt" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6M7 6.500v11M17 6.500v11M20 9v6M7 12h10"/></g>
+<g id="i-book" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M12 6.500C10 5 7 4.500 3.500 5v13c3.500-.5 6.500 0 8.500 1.500 2-1.500 5-2 8.500-1.500V5c-3.500-.5-6.500 0-8.500 1.500zM12 6.500v13"/></g>
+<g id="i-eye" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M4 4l16 16"/></g>
+<g id="i-send" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M21 3.500 3.500 10.500l7 3 3 7z"/><path d="m10.500 13.500 4.500-4.5"/></g>
+<g id="i-water" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M12 3.500c3.500 4.200 6 7 6 10.200a6 6 0 0 1-12 0C6 10.500 8.500 7.700 12 3.500z"/></g>
+<g id="i-heart" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M12 20S4 15 4 9.200A4.200 4.200 0 0 1 12 7a4.200 4.200 0 0 1 8 2.200C20 15 12 20 12 20z"/></g>
+<g id="i-star" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M12 3.500c.6 4.900 3.600 7.900 8.500 8.500-4.900.6-7.900 3.600-8.500 8.500-.6-4.900-3.600-7.900-8.500-8.500 4.900-.6 7.900-3.600 8.500-8.500z"/></g>
+<g id="i-spark" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4c.5 4 2.500 6 6.500 6.500C12.500 11 10.500 13 10 17c-.5-4-2.500-6-6.500-6.500C7.500 10 9.500 8 10 4zM18.500 15.500v5M16 18h5"/></g>
+<g id="i-shield" fill="currentColor"><path d="M12 2.500 4.500 5.300v6c0 4.700 3 8.300 7.500 10.200 4.500-1.900 7.500-5.500 7.500-10.200v-6z"/></g>
+<g id="i-streak" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12.500 3c.6 3.300 5.500 5.300 5.500 11a6 6 0 0 1-12 0c0-2.300 1-3.800 2.200-5 .3 1.600 1 2.500 2 3C10 9 10.300 5.500 12.500 3z"/></g>
+<g id="i-clock" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.500V12l3 2"/></g>
+<g id="i-note" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M5 4h14v11l-5 5H5z"/><path d="M14 20v-5h5M8.500 8.500h7M8.500 12h4"/></g>
+<g id="i-pencil" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M4.500 19.500 5.600 15 16 4.600a1.800 1.800 0 0 1 2.600 0l.8.8a1.800 1.800 0 0 1 0 2.600L9 18.400zM14 6.600l3.400 3.4"/></g>
+<g id="i-flag" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M5.500 21V4.500c4-2 7 2 13 0v9c-6 2-9-2-13 0"/></g>
+<g id="i-ask" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M4 5h16v11h-8l-4.500 4v-4H4z"/><path d="M9 10.500h6"/></g>
+<g id="i-gear" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></g>
+<g id="i-compass" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="m15.700 8.300-2.200 5.200-5.200 2.200 2.200-5.200z"/></g>
+<g id="i-camera" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M4 7.500h3.500L9 5h6l1.500 2.500H20V19H4z"/><circle cx="12" cy="13" r="3.4"/></g>
+<g id="i-bag" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M4 8h16v11.500H4zM9 8V5h6v3M4 13h16M12 12v2.5"/></g>
+<g id="i-plane" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M10.500 13.500 3.500 11l1.300-1.300 7 .5 4.400-4.600c1-1 2.600-1.200 3.200-.6s.4 2.200-.6 3.200l-4.600 4.400.5 7-1.300 1.300zM10.500 13.500 7 17M5 16.500l2.500 2.5"/></g>
+<g id="i-stretch" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="17" cy="6" r="2"/><path d="M15 9.500 9 12l-4 7M9 12l4.500 3.500V20M15 9.500l4 3.5"/></g>
+<g id="i-wind" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M3.500 9h10a2.700 2.700 0 1 0-2.700-2.700M3.500 13h14a2.700 2.700 0 1 1-2.700 2.700M3.500 17h7a2.200 2.200 0 1 1-2.200 2.2"/></g>
+<g id="i-leaf" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19c0-8 4.500-13.500 14.500-14C19.500 14.500 14.500 19 8 17.500M5 19c1.500-4 4-6.500 8-8.5"/></g>
+<g id="i-cards" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><rect x="4" y="7.5" width="11" height="13" rx="2"/><path d="M8 4.500h9.500a2.500 2.500 0 0 1 2.500 2.500v10"/></g>
+<g id="i-walk" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="13" cy="4.8" r="1.9"/><path d="M12.500 9 10 14l3.500 3 .5 4M10 14l-1.500 3.500L6 21M12.500 9l-4 1.500L7.500 13M12.500 9l2.500 3 3 .8"/></g>
+<g id="i-wallet" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M4 7.500h16v12H4zM4 7.500 15.500 4v3.500M15.500 13.500h.01"/></g>
+<g id="i-pin" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M12 21c4.200-4.600 6.500-8 6.500-11a6.500 6.500 0 0 0-13 0c0 3 2.300 6.400 6.500 11z"/><circle cx="12" cy="10" r="2.3"/></g>
+<g id="i-gift" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M4.500 11h15v9h-15zM3.500 7.500h17V11h-17zM12 7.500V20M12 7.500C9.500 7.500 7.500 6.500 7.500 5S10.500 3 12 7.500zM12 7.500c2.500 0 4.500-1 4.500-2.500S13.500 3 12 7.500z"/></g>
+<g id="i-trophy" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M7.500 4h9v6a4.500 4.500 0 0 1-9 0zM7.500 5.500H4.500c0 3 1 4.500 3.200 4.700M16.500 5.500h3c0 3-1 4.500-3.200 4.700M12 14.500V18M8.500 20h7"/></g>
+<g id="i-chart" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M4 4v16h16M8 15l3.500-4.500 3 2.500L20 7"/></g>
+<g id="i-phone" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M5 4.500h4l1.500 4-2 1.700a11 11 0 0 0 5.300 5.300l1.700-2 4 1.500v4c-8 1-15.500-6.500-14.500-14.500z"/></g>
+<g id="i-play" fill="currentColor"><path d="M8 5.200v13.600c0 .8.900 1.300 1.600.8l9.700-6.800c.6-.4.6-1.200 0-1.600L9.600 4.400C8.900 3.900 8 4.400 8 5.200z"/></g>
+<g id="i-pause" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M9 6v12M15 6v12"/></g>
+<g id="i-speaker" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M4 9.500h3.500L12 5.500v13l-4.500-4H4zM15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11"/></g>
+<g id="i-trash" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M5 7h14M9.500 7V4.500h5V7M7 7l.8 13h8.400L17 7M10.500 11v5.500M13.500 11v5.5"/></g>
+<g id="i-download" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M12 4v10.500M7.500 10.500 12 15l4.500-4.500M5 19.500h14"/></g>
+<g id="i-upload" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M12 15V4.500M7.500 9 12 4.500 16.500 9M5 19.500h14"/></g>
+<g id="i-people" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="9" cy="8.5" r="3.2"/><path d="M3.500 19c.4-3.400 2.500-5.200 5.500-5.200s5.100 1.800 5.500 5.200M15.500 5.700a3.200 3.200 0 0 1 0 5.600M17 14.300c2 .6 3.200 2.200 3.500 4.7"/></g>
+<g id="i-bell" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16.500V11a6 6 0 0 1 12 0v5.500l1.500 1.500h-15zM10 20.500h4"/></g>
+<g id="i-partly" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M8 5.500a4 4 0 0 1 6.500 2.200M4 9.500h1M6 4.500l.7.7M10 2.500v1"/><path d="M8.500 19.500a4 4 0 0 1-.3-8 5 5 0 0 1 9.600 1.200 3.500 3.500 0 0 1-.3 6.800z" stroke-linejoin="round"/></g>
+<g id="i-cloud" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M7.500 18.500a4.500 4.500 0 0 1-.3-9 5.700 5.700 0 0 1 11 1.500 3.800 3.800 0 0 1-.4 7.500z"/></g>
+<g id="i-fog" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 8h16M6 12h12M4 16h16"/></g>
+<g id="i-rain" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M7.500 14a4 4 0 0 1-.3-8 5.400 5.400 0 0 1 10.500 1.300 3.400 3.400 0 0 1-.4 6.700M9 17l-1 3M13 17l-1 3M17 17l-1 3"/></g>
+<g id="i-snow" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 3v18M4.200 7.500l15.600 9M19.800 7.500l-15.600 9"/></g>
+<g id="i-storm" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7.500 14a4 4 0 0 1-.3-8 5.400 5.400 0 0 1 10.500 1.300 3.400 3.400 0 0 1-.4 6.700M12.500 11l-3 5h4l-2.500 5"/></g>
+</defs></svg>
+
+<canvas id="sky" aria-hidden="true"></canvas>
+<div id="shade" aria-hidden="true"></div>
+<div id="edge" aria-hidden="true"></div>
+
+<header id="top">
+  <button class="pill" id="dayPill"><span>Loading</span></button>
+  <div class="side">
+    <button class="pill" id="runPill" aria-label="Streak"></button>
+    <button class="lvl" id="lvl" aria-label="You and settings"></button>
+  </div>
+</header>
+
+<main id="views">
+  <section class="view" id="now" aria-label="Now">
+    <div class="stage">
+      <div class="hole">
+        <svg id="ring" viewBox="0 0 220 220" aria-hidden="true"><circle class="g" cx="110" cy="110" r="100"/><circle class="t" cx="110" cy="110" r="100"/><circle class="q" cx="110" cy="110" r="100" pathLength="100" transform="rotate(-90 110 110)"/><circle class="p" cx="110" cy="110" r="100" pathLength="100" transform="rotate(-90 110 110)"/><circle class="d" r="6"/></svg>
+        <button class="core" id="core"><b id="xpN">0</b><span id="xpT"></span></button>
+      </div>
+    </div>
+    <div class="plate next" id="next" aria-live="polite"></div>
+    <div class="orbs" id="orbs" role="group"></div>
+    <div class="tiles" id="tiles"></div>
+  </section>
+  <section class="view" id="do" aria-label="Do" hidden></section>
+  <section class="view" id="travel" aria-label="Travel" hidden></section>
+  <section class="view" id="progress" aria-label="Progress" hidden></section>
+  <section class="view" id="you" aria-label="You" hidden></section>
+</main>
+
+<nav id="dock" aria-label="Sections">
+  <i id="lens"></i>
+  <button role="tab" data-tab="now" aria-selected="true"><svg class="ic" viewBox="0 0 24 24"><use href="#i-now"/></svg><span>Now</span></button>
+  <button role="tab" data-tab="do" aria-selected="false"><svg class="ic" viewBox="0 0 24 24"><use href="#i-do"/></svg><span>Do</span></button>
+  <button id="plus" aria-label="Add something" aria-expanded="false"><svg class="ic" viewBox="0 0 24 24"><use href="#i-plus"/></svg></button>
+  <button role="tab" data-tab="travel" aria-selected="false"><svg class="ic" viewBox="0 0 24 24"><use href="#i-globe"/></svg><span>Travel</span></button>
+  <button role="tab" data-tab="progress" aria-selected="false"><svg class="ic" viewBox="0 0 24 24"><use href="#i-progress"/></svg><span>Progress</span></button>
+</nav>
+<canvas id="fx" aria-hidden="true"></canvas>
+<div id="toast"></div>
+<div id="live" class="sr" role="status" aria-live="polite"></div>
+
+<script src="config.js"></script>
+<script src="core.js"></script>
+<script src="packs.js"></script>
+<script src="cities.js"></script>
+<script src="world.js"></script>
+<script src="local.js"></script>
+<script src="store.js"></script>
+<script src="scene.js"></script>
+<script src="fx.js"></script>
+<script src="ui.js"></script>
+<script src="game.js"></script>
+<script src="globe.js"></script>
+<script src="moments.js"></script>
+<script src="now.js"></script>
+<script src="do.js"></script>
+<script src="travel.js"></script>
+<script src="progress.js"></script>
+<script src="you.js"></script>
+<script src="native.js"></script>
+<script src="main.js"></script>
+</body>
+</html>

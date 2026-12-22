@@ -1,0 +1,60 @@
+/* globe.js: the world as it is lit right now. Drag it round. Where you've been glows, cities shine on the night side. */
+(function () {
+  "use strict";
+  const C = window.Core, { calm, haptic } = window.FX, rad = Math.PI / 180; let shapes = null;
+  const vec = (lat, lon) => { const a = lat * rad, o = lon * rad, c = Math.cos(a); return [c * Math.sin(o), Math.sin(a), c * Math.cos(o)]; };
+  /* unpack: zigzag numbers in base 45, each a step from the last point, on a 0.2 degree grid */
+  function load() {
+    if (shapes) return shapes; const W = window.WORLD, arcs = W.arcs.map(s => { const out = []; let i = 0, x = 0, y = 0; const num = () => { let u = 0, m = 1; for (; ;) { const c = s.charCodeAt(i++), d = c - 35 - (c > 92 ? 1 : 0); u += (d >= 45 ? d - 45 : d) * m; if (d < 45) break; m *= 45; } return u % 2 ? -(u + 1) / 2 : u / 2; }; while (i < s.length) { x += num(); y += num(); out.push(vec(y / W.q, x / W.q)); } return out; });
+    const ring = l => { const r = []; for (const k of l) { const a = k < 0 ? [...arcs[~k]].reverse() : arcs[k]; for (let i = r.length ? 1 : 0; i < a.length; i++) r.push(a[i]); } return r; };
+    return shapes = W.c.map(([iso, name, polys]) => ({ iso, name, rings: polys.flatMap(p => p.map(ring)) }));
+  }
+  window.Globe = function (cv, o = {}) {
+    const g = cv.getContext("2d"), N = 132, mk = () => { const c = document.createElement("canvas"); c.width = c.height = N; return c; }, dark = mk(), glow = mk(), dg = dark.getContext("2d"), gg = glow.getContext("2d"), di = dg.createImageData(N, N), gi = gg.createImageData(N, N), lights = C.cities().map(c => vec(c.lat, c.lon));
+    let lon = 60, lat = 12, vx = 0, vy = 0, w = 0, h = 0, R = 0, cx = 0, cy = 0, d = 1, raf = 0, aim = null, last = 0, data = { places: [], been: new Set(), now: null, home: null, cur: null }, acc = "#a7b4ff", hits = [];
+    const fit = () => { const r = cv.getBoundingClientRect(); if (!r.width) return false; d = Math.min(2, devicePixelRatio || 1); w = r.width; h = r.height; if (cv.width !== Math.round(w * d) || cv.height !== Math.round(h * d)) { cv.width = Math.round(w * d); cv.height = Math.round(h * d); } R = Math.min(w * .43, h * .455); cx = w / 2; cy = h / 2; return true; };
+    let co = 1, so = 0, ca = 1, sa = 0; const turn = () => { co = Math.cos(lon * rad); so = Math.sin(lon * rad); ca = Math.cos(lat * rad); sa = Math.sin(lat * rad); };
+    const at = v => { const x = v[0] * co - v[2] * so, z = v[0] * so + v[2] * co; return [x, v[1] * ca - z * sa, v[1] * sa + z * ca]; };   // seen from above lat, lon
+    function trace(rings) {
+      for (const r of rings) { let any = false; const p = r.map(v => { const q = at(v); if (q[2] > 0) any = true; return q; }); if (!any) continue; let first = true; for (const q of p) { let x = q[0], y = q[1]; if (q[2] < 0) { const m = Math.hypot(x, y) || 1; x /= m; y /= m; } if (first) { g.moveTo(cx + x * R, cy - y * R); first = false; } else g.lineTo(cx + x * R, cy - y * R); } g.closePath(); }
+    }
+    function shade(s) {
+      const D = di.data, E = gi.data; for (let j = 0, k = 0; j < N; j++) for (let i = 0; i < N; i++, k += 4) {
+        const x = (i + .5) / N * 2 - 1, y = 1 - (j + .5) / N * 2, q = x * x + y * y; if (q > 1.04) { D[k + 3] = E[k + 3] = 0; continue; } const z = Math.sqrt(Math.max(0, 1 - q)), l = x * s[0] + y * s[1] + z * s[2], t = C.clamp((.13 - l) / .34, 0, 1), n = t * t * (3 - 2 * t);
+        D[k] = 2; D[k + 1] = 3; D[k + 2] = 14; D[k + 3] = n * 186; const rim = Math.pow(1 - z, 3.2) * C.clamp(l + .35, 0, 1), hz = Math.max(0, x * s[0] * .5 + y * s[1] * .5 + z * (s[2] * .5 + .5)), gl = Math.pow(hz, 90) * .5; E[k] = 120 + 120 * gl; E[k + 1] = 170 + 80 * gl; E[k + 2] = 255; E[k + 3] = Math.min(255, (rim * .95 + gl) * 255);
+      } dg.putImageData(di, 0, 0); gg.putImageData(gi, 0, 0);
+    }
+    function draw() {
+      if (!w && !fit()) return; turn(); const sub = C.subsolar(Date.now()), sv = vec(sub.lat, sub.lon), s = at(sv); acc = getComputedStyle(document.documentElement).getPropertyValue("--acc").trim() || acc; g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, h);
+      const halo = g.createRadialGradient(cx + s[0] * R * .12, cy - s[1] * R * .12, R * .96, cx + s[0] * R * .12, cy - s[1] * R * .12, R * 1.17); halo.addColorStop(0, "rgba(120,170,255,.55)"); halo.addColorStop(.35, "rgba(100,140,255,.18)"); halo.addColorStop(1, "rgba(90,120,255,0)"); g.fillStyle = halo; g.beginPath(); g.arc(cx, cy, R * 1.2, 0, 7); g.fill();
+      g.save(); g.beginPath(); g.arc(cx, cy, R, 0, 7); g.clip(); const sea = g.createRadialGradient(cx + s[0] * R * .7, cy - s[1] * R * .7, 0, cx, cy, R * 1.5); sea.addColorStop(0, "#1c3f7c"); sea.addColorStop(.5, "#0f2350"); sea.addColorStop(1, "#070d22"); g.fillStyle = sea; g.fillRect(cx - R, cy - R, 2 * R, 2 * R);
+      const L = load(); g.fillStyle = "#4a5a82"; g.beginPath(); for (const c of L) if (!data.been.has(c.iso)) trace(c.rings); g.fill("evenodd"); g.strokeStyle = "rgba(9,15,38,.6)"; g.lineWidth = .7; g.stroke();
+      if (data.been.size) { g.fillStyle = acc; g.beginPath(); for (const c of L) if (data.been.has(c.iso) && c.iso !== data.now) trace(c.rings); g.fill("evenodd"); g.stroke(); } if (data.now) { g.fillStyle = "#fff"; g.beginPath(); for (const c of L) if (c.iso === data.now) trace(c.rings); g.fill("evenodd"); g.stroke(); }
+      shade(s); g.imageSmoothingEnabled = true; g.drawImage(dark, cx - R, cy - R, 2 * R, 2 * R); g.globalCompositeOperation = "lighter";
+      if (data.been.size) { g.fillStyle = acc; g.globalAlpha = .42; g.beginPath(); for (const c of L) if (data.been.has(c.iso)) trace(c.rings); g.fill("evenodd"); g.globalAlpha = 1; }
+      for (const v of lights) { const l = v[0] * sv[0] + v[1] * sv[1] + v[2] * sv[2]; if (l > .02) continue; const q = at(v); if (q[2] < .04) continue; const a = C.clamp(-l * 6, 0, 1) * C.clamp(q[2] * 3, 0, 1); g.fillStyle = `rgba(255,205,130,${(a * .85).toFixed(2)})`; const z = 1.7; g.fillRect(cx + q[0] * R - z / 2, cy - q[1] * R - z / 2, z, z); }
+      g.drawImage(glow, cx - R, cy - R, 2 * R, 2 * R); g.restore(); g.globalCompositeOperation = "source-over";
+      /* the trip, joined up in order */
+      const P = data.places; g.lineCap = "round"; for (let i = 1; i < P.length; i++) { const a = vec(P[i - 1].lat, P[i - 1].lon), b = vec(P[i].lat, P[i].lon), dot = C.clamp(a[0] * b[0] + a[1] * b[1] + a[2] * b[2], -1, 1), om = Math.acos(dot); if (om < .004) continue; const so1 = Math.sin(om), n = Math.max(6, Math.ceil(om * 26)), up = Math.min(.16, om * .16); g.beginPath(); let on = false; for (let k = 0; k <= n; k++) { const t = k / n, p = Math.sin((1 - t) * om) / so1, q = Math.sin(t * om) / so1, m = 1 + up * Math.sin(t * Math.PI), v = at([(a[0] * p + b[0] * q) * m, (a[1] * p + b[1] * q) * m, (a[2] * p + b[2] * q) * m]); if (v[2] < 0 && Math.hypot(v[0], v[1]) < 1) { on = false; continue; } const X = cx + v[0] * R, Y = cy - v[1] * R; if (on) g.lineTo(X, Y); else { g.moveTo(X, Y); on = true; } } g.strokeStyle = "rgba(2,3,12,.55)"; g.lineWidth = 4; g.stroke(); g.strokeStyle = acc; g.lineWidth = 1.8; g.stroke(); }
+      hits = []; const put = (p, kind) => { const v = at(vec(p.lat, p.lon)); if (v[2] < .03) return null; const x = cx + v[0] * R, y = cy - v[1] * R; hits.push({ x, y, p, kind, z: v[2] }); return [x, y]; };
+      const spot = (x, y, r, c) => { g.beginPath(); g.arc(x, y, r + 1.8, 0, 7); g.fillStyle = "rgba(2,3,12,.75)"; g.fill(); g.beginPath(); g.arc(x, y, r, 0, 7); g.fillStyle = c; g.fill(); };
+      if (data.home) { const p = put(data.home, "home"); if (p) spot(p[0], p[1], 3.2, "#ffc861"); } for (const x of P) { const p = put(x, "place"); if (p) spot(p[0], p[1], 3, "#fff"); }
+      const cur = data.cur && put(data.cur, "cur"); if (cur) { const t = calm.matches ? .4 : (performance.now() % 2600) / 2600; g.beginPath(); g.arc(cur[0], cur[1], 6 + t * 17, 0, 7); g.strokeStyle = acc; g.globalAlpha = 1 - t; g.lineWidth = 2; g.stroke(); g.globalAlpha = 1; spot(cur[0], cur[1], 5, acc); }
+      /* names, where there's room */
+      g.font = "600 13px -apple-system,system-ui,sans-serif"; g.textBaseline = "middle"; const used = []; const order = [...hits].sort((a, b) => ({ cur: 0, home: 1, place: 2 }[a.kind] - { cur: 0, home: 1, place: 2 }[b.kind]) || b.z - a.z); let shown = 0; for (const q of order) { if (shown > 5 || q.z < .25) continue; const tw = g.measureText(q.p.name).width, right = q.x + 12 + tw < w - 6, x = right ? q.x + 11 : q.x - 11 - tw, box = [x - 3, q.y - 10, x + tw + 3, q.y + 10]; if (used.some(b => b[0] < box[2] && b[2] > box[0] && b[1] < box[3] && b[3] > box[1]) || hits.some(b => b !== q && b.x > box[0] && b.x < box[2] && Math.abs(b.y - q.y) < 9)) continue; used.push(box); shown++; g.lineWidth = 3.5; g.strokeStyle = "rgba(2,3,12,.85)"; g.lineJoin = "round"; g.strokeText(q.p.name, x, q.y); g.fillStyle = "#fff"; g.fillText(q.p.name, x, q.y); }
+    }
+    function run(t) {
+      raf = 0; if (!cv.isConnected || !cv.offsetParent) return; const dt = Math.min(.04, last ? (t - last) / 1000 : .016); last = t; let live = false;
+      if (aim) { const dl = ((aim.lon - lon + 540) % 360) - 180, da = aim.lat - lat; vx += (30 * dl - 10.5 * vx) * dt; vy += (30 * da - 10.5 * vy) * dt; lon += vx * dt; lat += vy * dt; if (Math.abs(dl) < .15 && Math.abs(vx) < .6) { aim = null; vx = vy = 0; } live = true; } else if (!drag && (Math.abs(vx) > .8 || Math.abs(vy) > .8)) { lon += vx * dt; lat = C.clamp(lat + vy * dt, -72, 72); vx *= Math.exp(-dt * 2.2); vy *= Math.exp(-dt * 3); live = true; } else if (drag) live = true;
+      draw(); if (live) raf = requestAnimationFrame(run); else if (data.cur && !calm.matches) raf = setTimeout(() => { raf = 0; kick(); }, 50); else last = 0;
+    }
+    const kick = () => { if (!raf) { raf = requestAnimationFrame(run); } };
+    let drag = null; cv.addEventListener("pointerdown", e => { if (e.button) return; drag = { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t: e.timeStamp, far: 0 }; aim = null; vx = vy = 0; try { cv.setPointerCapture(e.pointerId); } catch (x) { } clearTimeout(raf); cancelAnimationFrame(raf); raf = 0; kick(); });
+    cv.addEventListener("pointermove", e => { if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y, dt = Math.max(1, e.timeStamp - drag.t) / 1000, k = 57.3 / R; drag.far = Math.max(drag.far, Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0)); lon -= dx * k; lat = C.clamp(lat + dy * k, -72, 72); vx = vx * .5 - dx * k / dt * .5; vy = vy * .5 + dy * k / dt * .5; drag.x = e.clientX; drag.y = e.clientY; drag.t = e.timeStamp; });
+    const up = e => { if (!drag) return; const q = drag; drag = null; if (e.timeStamp - q.t > 90) vx = vy = 0; if (q.far < 7 && e.type === "pointerup") { vx = vy = 0; const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, b = hits.map(p => ({ p, d: Math.hypot(p.x - x, p.y - y) })).sort((a, c) => a.d - c.d)[0]; if (b && b.d < 26 && o.pick) { haptic(); o.pick(b.p.p, b.p.kind); } else if (o.land) { const c = under((x - cx) / R, (cy - y) / R); if (c) { haptic(); o.land(c.iso, c.name); } } } }; cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
+    /* which country is under the finger */
+    function under(X, Y) { const q = X * X + Y * Y; if (q > 1) return null; turn(); for (const c of load()) { let inside = false; for (const r of c.rings) { let any = false; const p = r.map(v => { const s = at(v); if (s[2] > 0) any = true; else { const m = Math.hypot(s[0], s[1]) || 1; s[0] /= m; s[1] /= m; } return s; }); if (!any) continue; for (let i = 0, j = p.length - 1; i < p.length; j = i++) if ((p[i][1] > Y) !== (p[j][1] > Y) && X < (p[j][0] - p[i][0]) * (Y - p[i][1]) / (p[j][1] - p[i][1]) + p[i][0]) inside = !inside; } if (inside) return c; } return null; }
+    addEventListener("resize", () => { if (cv.offsetParent) { w = 0; kick(); } });
+    return { set(x) { data = { ...data, ...x }; kick(); }, fly(la, lo, far) { if (calm.matches) { lat = la * .72; lon = lo; vx = vy = 0; } else { if (far) { lon = lo - 105; lat = la * .3; vx = 0; } aim = { lat: la * .72, lon: lo }; } kick(); }, fit() { w = 0; kick(); }, draw };
+  };
+})();

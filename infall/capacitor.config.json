@@ -1,0 +1,8 @@
+{
+  "appId": "com.example.infall",
+  "appName": "Infall",
+  "webDir": "www",
+  "backgroundColor": "#020207",
+  "ios": { "contentInset": "never", "scrollEnabled": true },
+  "plugins": { "LocalNotifications": { "presentationOptions": ["banner", "sound"] } }
+}

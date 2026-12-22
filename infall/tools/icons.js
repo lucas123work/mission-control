@@ -1,0 +1,16 @@
+/* icons.js: draws the app icon. Needs Playwright: node tools/icons.js */
+const { chromium } = require("playwright"), path = require("path"), K = 0.5523;
+const oval = (r, y, s) => `M${r} ${y}C${r} ${y + s * K * r} ${K * r} ${y + s * r} 0 ${y + s * r}C${-K * r} ${y + s * r} ${-r} ${y + s * K * r} ${-r} ${y}C${-r} ${y - s * K * r} ${-K * r} ${y - s * r} 0 ${y - s * r}C${K * r} ${y - s * r} ${r} ${y - s * K * r} ${r} ${y}Z`;
+const RINGS = oval(1.44, -.1, 1) + oval(1.395, -.095, -1) + oval(1.36, -.09, 1) + oval(1.1, 0, -1) + oval(1.03, 0, 1) + oval(.985, 0, -1);
+const front = a => { const b = .6, i = 1.1, j = .44, u = .16, x = 1.42; return `M${-x} ${-u}C${-x - (a - x) * .7} ${-u * .86} ${-a} ${-u * .5} ${-a} .02C${-a} ${b * .42} ${-a * K} ${b} 0 ${b}C${a * K} ${b} ${a} ${b * .42} ${a} .02C${a} ${-u * .5} ${x + (a - x) * .7} ${-u * .86} ${x} ${-u}C${x + .03} ${-u * .3} ${x * .93} ${j * .2} ${i} ${j * .42}C${i * .8} ${j * .8} ${i * .45} ${j} 0 ${j}C${-i * .45} ${j} ${-i * .8} ${j * .8} ${-i} ${j * .42}C${-x * .93} ${j * .2} ${-x - .03} ${-u * .3} ${-x} ${-u}Z`; };
+const svg = (s, k) => `<svg xmlns="http://www.w3.org/2000/svg" width="${s}" height="${s}" viewBox="-2.6 -2.6 5.2 5.2" style="display:block"><defs>
+<radialGradient id="g" cx=".5" cy=".42" r=".72"><stop offset="0" stop-color="#1b1a45"/><stop offset=".55" stop-color="#0a0a1f"/><stop offset="1" stop-color="#04040c"/></radialGradient>
+<linearGradient id="r" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#4b2fd0"/><stop offset=".5" stop-color="#a7b4ff"/><stop offset="1" stop-color="#fff"/></linearGradient>
+<linearGradient id="f" x1="0" x2="1"><stop offset="0" stop-color="#5a3cf0"/><stop offset=".38" stop-color="#b9c2ff"/><stop offset=".62" stop-color="#fff"/><stop offset="1" stop-color="#ffe9b8"/></linearGradient>
+<filter id="b" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation=".22"/></filter><filter id="d" x="-20%" y="-60%" width="140%" height="240%"><feGaussianBlur stdDeviation=".07"/></filter></defs>
+<rect x="-2.6" y="-2.6" width="5.2" height="5.2" fill="url(#g)"/>
+<g transform="rotate(-11) scale(${k})"><g opacity=".75" filter="url(#b)"><path d="${RINGS}" fill="#7d74ff" fill-rule="nonzero"/><path d="${front(2.3)}" fill="#8f86ff"/></g><path d="${oval(1, 0, 1)}" fill="#020207"/><path d="${RINGS}" fill="url(#r)"/><path d="${front(2.05)}" transform="translate(0 .06)" fill="#020207" opacity=".7" filter="url(#d)"/><path d="${front(2.05)}" fill="url(#f)"/></g></svg>`;
+(async () => { const b = await chromium.launch(), W = path.join(__dirname, "..", "web", "icons"), X = path.join(__dirname, "..", "ios", "App", "App", "Assets.xcassets");
+  const shot = async (s, k, f) => { const p = await b.newPage({ viewport: { width: s, height: s }, deviceScaleFactor: 1 }); await p.setContent(`<body style="margin:0">${svg(s, k)}`); await p.screenshot({ path: f }); await p.close(); };
+  await shot(192, 1.02, path.join(W, "icon-192.png")); await shot(512, 1.02, path.join(W, "icon-512.png")); await shot(512, .8, path.join(W, "mask-512.png")); await shot(180, 1.02, path.join(W, "apple-touch.png"));
+  await shot(1024, 1.02, path.join(X, "AppIcon.appiconset", "AppIcon-512@2x.png")); for (const n of ["", "-1", "-2"]) await shot(1024, .3, path.join(X, "Splash.imageset", `splash${n}.png`)); await b.close(); })();

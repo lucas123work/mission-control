@@ -1,0 +1,22 @@
+{
+  "name": "Infall",
+  "short_name": "Infall",
+  "description": "One next step, five small habits and a black hole that grows with you.",
+  "id": "/",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#020207",
+  "theme_color": "#020207",
+  "categories": ["productivity", "lifestyle", "travel"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/mask-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Add water", "url": "./index.html#water", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Add a quest", "url": "./index.html#add", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Breathe", "url": "./index.html#breathe", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] }
+  ]
+}

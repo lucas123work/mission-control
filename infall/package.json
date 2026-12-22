@@ -1,0 +1,24 @@
+{
+  "name": "infall",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A daily companion built around a live black hole. Works offline, keeps everything on your phone.",
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "start": "npm run build && node tools/serve.mjs",
+    "ios": "npm run build && cap sync ios",
+    "test": "npm run build && node tools/test.mjs"
+  },
+  "dependencies": {
+    "@capacitor/core": "^8.7.1",
+    "@capacitor/filesystem": "^8.1.7",
+    "@capacitor/haptics": "^8.0.3",
+    "@capacitor/ios": "^8.7.1",
+    "@capacitor/local-notifications": "^8.3.2",
+    "@capacitor/share": "^8.0.4"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.7.1",
+    "playwright": "^1.63.0"
+  }
+}
