@@ -55,6 +55,11 @@ Backup titles, if click-through is weak after 48 hours:
 > Geneva talks, November 2026: https://www.bostonglobe.com/2026/11/21/world/ai-killer-robots-un-more-talks/
 > Petrov, 1983: https://www.aps.org/apsnews/2026/09/1983-averting-potential-nuclear-war
 > Asilomar, 1975: https://embryo.asu.edu/pages/asilomar-conference-1975
+> AlphaFold: https://deepmind.google/blog/alphafold-reveals-the-structure-of-the-protein-universe/
+> Alaska dividend: https://pfd.alaska.gov/Division-Info/Historical-Timeline
+> Keynes, 1930: https://www.npr.org/sections/money/2015/08/13/432122637/keynes-predicted-we-would-be-working-15-hour-weeks-why-was-he-wrong
+> Ozone treaty: https://www.unep.org/news-and-stories/story/thirty-years-what-montreal-protocol-doing-protect-ozone
+> Blinding laser ban, 1995: https://nuke.fas.org/control/ccw/text/protocol4.htm
 
 **Pinned comment:** If you never had to do anything again, what would you still want to do? Best answers open episode two.
 
