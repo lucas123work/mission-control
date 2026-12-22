@@ -3,7 +3,7 @@
    Decisions are taken on a closed bar and filled at the next bar's open. */
 const TE = (() => {
   const BAR = 3e5, HOUR = 36e5, DAY = 864e5, POT = 1e4;
-  const COINS = ['BTC', 'ETH', 'SOL', 'XRP', 'BNB', 'DOGE', 'ADA', 'LINK', 'LTC', 'AVAX', 'DOT'];
+  const COINS = ['BTC', 'ETH', 'SOL', 'XRP', 'BCH', 'DOGE', 'ADA', 'LINK', 'LTC', 'AVAX', 'DOT'];
   const SLIP = [2, 2, 3, 3, 3, 4, 5, 5, 5, 6, 6].map(b => b / 1e4), FEE = 0.001;
   const R = { fee: FEE, risk: 0.005, maxPos: 3, maxShare: 0.4, dayStop: 0.02, out: 0.10, prize: 250, seats: 40, coin: 4, cull: 2 };
   const N = [6, 12, 24, 36, 48, 72, 96, 144], ATR = 48, WARM = 146;
@@ -148,10 +148,14 @@ const TE = (() => {
     if (S.curve.length < 600 || end % HOUR == 0) S.curve.push([end, +av(F).toFixed(6), +av(C).toFixed(6), +(px(0) / S.b0[0]).toFixed(6)]); if (S.curve.length > 1500) S.curve = S.curve.filter((_, j) => j % 2 == 0 || j > 1300);
     S.last = t; S.runs = (S.runs || 0) + 1; return { ...st, said };
   }
-  const run = (S, H, i, opt) => { const t = H.t0 + i * BAR; trade(S, t, s => H.bar(s, i)); return settle(S, H, i, opt); };
+  /* bars split out of a longer candle carry a fifth value. Their highs and lows are real, so stops are honest there,
+     but nobody takes new decisions until the last four hours are proper 5-minute candles again */
+  const rough = (H, i) => { for (let j = Math.max(0, i - ATR); j <= i; j++) if (H.b[0][j]?.[4]) return true; return false; };
+  const split = (rows, k) => rows.flatMap(([t, o, h, l, c]) => Array.from({ length: k }, (_, j) => [t + j * BAR, o + (c - o) * j / k, h, l, o + (c - o) * (j + 1) / k, 1]));
+  const run = (S, H, i, opt) => { const t = H.t0 + i * BAR; trade(S, t, s => H.bar(s, i)); if (rough(H, i)) { mark(S, s => H.col(s, 3)[i]); S.last = t; return null; } return settle(S, H, i, opt); };
 
   /* a plain reading of each market, for the Scanner */
   function regime(H, s, i) { const x = (H.f('sma', s, 24)[i] - H.f('sma', s, 144)[i]) / H.f('atr', s, ATR)[i], v = H.f('sd', s, 24)[i] / H.f('sd', s, 144)[i]; return Number.isNaN(x) ? 'unknown' : x > 3 ? 'rising' : x < -3 ? 'falling' : v < .35 ? 'quiet' : 'ranging'; }
-  return { BAR, HOUR, DAY, POT, COINS, SLIP, R, TEAMS, MAKERS, N, WARM, Hist, SIG, how, hrs, genome, mutate, clean, fresh, join, trade, mark, settle, run, regime, nav, emit };
+  return { BAR, HOUR, DAY, POT, COINS, SLIP, R, TEAMS, MAKERS, N, WARM, Hist, SIG, how, hrs, genome, mutate, clean, split, fresh, join, trade, mark, settle, run, regime, nav, emit };
 })();
 if (typeof module !== 'undefined') module.exports = TE;

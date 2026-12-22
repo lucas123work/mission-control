@@ -77,6 +77,24 @@ and YouTube's 2026 policy that terminates channels for templated,
 no-visible-human-direction content. Keep this gate in every future script,
 even once Printify/Shopify/TikTok pieces are wired in.
 
+## Live trading team (`/arena/team/`)
+
+A page that runs 40 simulated traders with £10,000 each on real 5-minute
+crypto candles, in the browser. No real money and no server: it trades while it
+is open, and replays the candles it missed when it is opened again. Prices come
+from Binance, or from the Crypto.com connector when the page is opened in Claude.
+
+Fall 10% from your best and you are out; the best are cloned and win prizes.
+Four traders only flip coins, as a check on luck. In 120 days of real prices no
+active rule made money after fees both when chosen and afterwards.
+
+```
+node arena/team/train.js fetch 120      # real candles, kept in arena/cache
+node arena/team/train.js family trend   # and breakout, dip, momentum, squeeze, rotate, coin
+node arena/team/train.js report         # writes seeds.js
+node tests/test_team.js
+```
+
 ## The Trading Arena (`/arena/`)
 
 80 simulated trading agents in 8 teams compete on **real hourly prices**: 11
