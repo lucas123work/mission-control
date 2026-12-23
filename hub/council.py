@@ -35,7 +35,7 @@ def pick(models):
 
 def why(e):
     if isinstance(e, urllib.error.HTTPError):
-        return {400: 'no key saved yet', 401: 'no key saved yet', 403: 'no key saved yet', 404: 'model not found', 429: 'free limit used up for now'}.get(e.code, f'error {e.code}')
+        return {400: 'no working key', 401: 'no working key', 403: 'no working key', 404: 'model not found', 429: 'free limit used up for now'}.get(e.code, f'error {e.code}')
     return 'could not be reached'
 
 

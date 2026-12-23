@@ -59,7 +59,7 @@ def test_no_key_is_reported_not_hidden(monkeypatch):
     def no(*a):
         raise urllib.error.HTTPError('u', 403, 'no', {}, io.BytesIO())
     monkeypatch.setattr(council, 'call', no)
-    assert council.gemini() == {'on': False, 'note': 'no key saved yet'}
+    assert council.gemini() == {'on': False, 'note': 'no working key'}
 
 
 def test_an_answer_comes_back(monkeypatch):
