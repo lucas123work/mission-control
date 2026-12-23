@@ -23,6 +23,18 @@ function team() {
   test('candles split out of longer ones only watch stops', () => { const R = new TE.Hist(H.t0, H.b.map(r => r.map((x, i) => i >= 400 && i < 440 ? [...x, 1] : x))), S = play(R, 200, 400), n = S.ag.reduce((x, a) => x + a.pos.length, 0) + S.ag.reduce((x, a) => x + a.ord.length, 0); play(R, 400, 440, S); assert(S.ag.every(a => !a.ord.length)); assert(S.ag.reduce((x, a) => x + a.pos.length, 0) <= n); });
   console.log(`${full.n} trades and ${full.out || 0} eliminated or retired in ten days; state is ${JSON.stringify(full).length >> 10} KB`);
 }
+/* Rush needs no downloaded prices: a made-up market with jumps is enough to check the money */
+function rush() {
+  const R = require(A + '/team/rush.js'), M = R.MIN, N = 4000, T0 = 1.7e12 - 1.7e12 % M; let x = 5; const rnd = () => (x = (x * 16807) % 2147483647) / 2147483647, g = () => rnd() + rnd() + rnd() - 1.5;
+  const b = R.COINS.map((_, s) => { let p = 1 / (s + 1); return Array.from({ length: N }, () => { const o = p, v = rnd() < .004 ? .03 : .0016; let h = p, l = p; for (let k = 0; k < 4; k++) { p *= 1 + g() * v; h = Math.max(h, p); l = Math.min(l, p); } return [o, h, l, p]; }); }), spr = b.map(() => .0005);
+  const seenLog = new Map(), S = R.fresh(T0, 9), sums = S.tr.map(() => 0); let busts = 0; for (let i = 60; i < N; i += 1) { R.replay(S, b, b, T0, i, i + 1, spr); for (const e of S.log) { const k = [e.t, e.id, e.k, e.s, e.v].join(); if (seenLog.has(k)) continue; seenLog.set(k, 1); if (e.k == 'out' || e.k == 'dead') sums[e.id - 1] += e.v; if (e.k == 'bust') busts++; } }
+  test('Rush: every pound is accounted for, wipe-outs included', () => { assert(busts > 0 && S.n > 500); S.tr.forEach((a, i) => { const m = a.cash + (a.pos ? a.pos.fee : 0) - a.put; assert(Math.abs(m - sums[i]) < .01, `${a.style} ${a.lev}x ${m} ${sums[i]}`); assert(a.put == R.POT * (1 + a.busts) && a.cash >= 0); }); });
+  test('Rush: nobody loses more than their pot, and only borrowers are wiped out', () => { for (const a of S.tr) if (a.lev == 1) assert.equal(S.log.some(e => e.k == 'dead' && e.id == a.id), false); });
+  test('Rush: four copies take the same first trade, in proportion to what they borrow', () => { const Q = R.fresh(T0, 9); let l = []; for (let i = 60; !l.length && i < N; i++) { R.replay(Q, b, b, T0, i, i + 1, spr); l = Q.log.filter(e => e.k == 'in'); } assert.equal(l.length % 4, 0); const f = l.slice(0, 4).sort((p, q) => p.amt - q.amt); assert.deepEqual(f.map(e => Math.round(e.amt / R.POT)), R.LEVS); assert.equal(new Set(f.map(e => e.s + '|' + e.d + '|' + e.px)).size, 1); });
+  test('Rush: locking the phone and coming back changes nothing', () => { const one = R.fresh(T0, 9); R.replay(one, b, b, T0, 60, 900, spr); let two = R.fresh(T0, 9); for (const [p, q] of [[60, 300], [300, 340], [340, 900]]) { R.replay(two, b, b, T0, p, q, spr); two = copy(two); } same(one, two); });
+  test('Rush: no peeking', () => { const p = R.fresh(T0, 9), q = R.fresh(T0, 9), cut = b.map(r => r.slice(0, 500)); R.replay(p, b, b, T0, 60, 500, spr); R.replay(q, cut, cut, T0, 60, 500, spr); same(p, q); });
+  test('Rush: a 25x bet is wiped out by a 4% drop, and the live view buys at the offer and sells at the bid', () => { const Q = R.fresh(T0, 9), a = Q.tr.find(a => a.lev == 25); a.want = { s: 0, d: 1, dist: .1, r: 3, hold: 60, why: 'x' }; R.tick(Q, [[.999, 1.001]], T0); assert(a.pos.px > 1.001 && a.pos.mk == .999); R.tick(Q, [[.98, .982]], T0 + 1e3); assert(a.pos); R.tick(Q, [[.96, .962]], T0 + 2e3); assert(!a.pos && a.busts == 1 && a.cash == R.POT && Q.log.some(e => e.k == 'dead' && Math.abs(e.v + R.POT) < 1e-6)); });
+}
 function solo() {
   const { t0, b } = read('hours.json'), n = b[0].length, cut = (a, z) => new TE.Hist(t0 + a * TE.HOUR, b.map(r => r.slice(a, z)), 1, TE.HOUR), Z = n - 2000, H = cut(Z, n);
   const play = (H, a, z, L = SOLO.from(H.t0 + a * TE.HOUR, NOTE), each) => { for (let i = a; i < z; i++) { SOLO.run(L, H, i); each && each(L, i); } return L; };
@@ -36,4 +48,4 @@ function solo() {
   test('Solo: going live starts at £10,000 now, at live prices, with nothing from before', () => { const L = SOLO.from(H.t0 + 150 * TE.HOUR, NOTE); for (let i = 150; i < 500; i++) SOLO.run(L, H, i); const t = H.t0 + 500 * TE.HOUR + 17 * 60e3, at = s => H.col(s, 3)[499] * 1.001, W = SOLO.begin(L, H, 499, t, at); assert(W.start == t && W.hold.length && W.diary.every(d => d.t == t && d.k == 'open') && W.hist.length == 1 && !W.mine && !W.want.length); assert(W.hold.every(p => Math.abs(p.px / at(p.s) - 1) < .002)); assert(W.eq < 1e4 && W.eq > 9950); const n = W.last; SOLO.run(W, H, 500); assert(W.last == n + TE.HOUR); });
   console.log(`Solo state is ${JSON.stringify(full).length >> 10} KB`);
 }
-({ team, solo })[process.argv[2]] ? ({ team, solo })[process.argv[2]]() : (team(), solo());
+const all = { team, solo, rush }; all[process.argv[2]] ? all[process.argv[2]]() : Object.values(all).forEach(f => f());

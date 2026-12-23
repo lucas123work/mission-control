@@ -91,6 +91,13 @@ Binance, or from the Crypto.com connector when the page is opened in Claude.
   flip coins, as a check on luck. Results are also shown in 2, 6 and 24 hour blocks.
   In 120 days of real prices none of 689 active rules made money after fees both
   when chosen and afterwards.
+- **Rush.** Sixteen fast day traders on eight meme coins and live 1-minute candles:
+  four styles, each with a pot of £10,000 bet at 1x, 5x, 10x and 25x. They buy at
+  the live offer, sell at the live bid, and are wiped out when a loss eats the pot
+  (another £10,000 is then paid in and counted). Rush trades while the page is open,
+  fills in up to about 50 minutes away, and otherwise just finishes its open bets.
+  In 983 replayed two-hour sittings, 23% of the 25x traders made over £1,000 and
+  48% lost over £1,000. Coin flips did the same, and none of 162 rules tried made money.
 - **Solo.** One trader, one £10,000 pot, never topped up or reset. Its pot holds a
   blend of 24 slow hourly rules, weighted by how each has done on paper. Eight more
   ideas trade on paper only, and get money after 80 trades if clearly better than
@@ -108,7 +115,9 @@ node arena/team/train.js hours          # two years of hourly candles; "hours ol
 node arena/team/train.js slow momentum  # and trend, breakout, coin
 node arena/team/train.js trial old      # what Solo would have made; also "recent"
 node arena/team/train.js study          # writes notebook.js, the rules and grades Solo starts from
-node tests/test_team.js                 # or add "team" or "solo" for half of it
+python3 arena/team/rush_fetch.py         # 1-minute futures candles for the Rush study
+node arena/team/rushstudy.js sittings    # then "table" for the figures on the Rush page, or "long"
+node tests/test_team.js                 # or add "team", "solo" or "rush" for one part
 ```
 
 ## The Trading Arena (`/arena/`)

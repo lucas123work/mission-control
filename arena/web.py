@@ -28,7 +28,7 @@ def page():
 @arena_bp.route("/team/<name>")
 def team(name="index.html"):
     """The live trading team: runs in the browser on Binance's public prices."""
-    if name not in ("index.html", "engine.js", "seeds.js", "feed.js", "charts.js", "solo.js", "notebook.js"):
+    if name not in ("index.html", "engine.js", "seeds.js", "feed.js", "charts.js", "solo.js", "notebook.js", "rush.js", "rushview.js"):
         return Response(status=404)
     return send_from_directory(os.path.join(HERE, "team"), name, max_age=0)
 
