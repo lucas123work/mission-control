@@ -1,18 +1,20 @@
 # The Last Job: publishing pack
 
-Season one of a new channel. Working channel name: **Tomorrow, Probably** (check the handle is free before you commit to it).
+Season one of a new channel. Channel: **Tomorrow, Probably** (setup is in `../channel/CHANNEL.md`).
 
 ## Upload details
 
-**Title:** The Last Human Job Ends on a Tuesday
+**Title:** AI Took Every Job. Then What?
 
-Backup titles, if click-through is weak after 48 hours:
-- What If AI Does Everything? (It Already Started)
-- AI Found a Weakness in the Internet's Locks. Then What?
+Rival titles to test:
+- The Last Human Job Ends on a Tuesday
+- What If AI Does Every Job?
 
 **Thumbnail:** `thumbnail.png`
 **Captions:** `the-last-job.en.srt` (upload as English)
+**Rival thumbnails:** `../channel/art/ep1-thumbnail-b.png` and `ep1-thumbnail-c.png`
 **Category:** Science & Technology. Not made for kids.
+**Altered or synthetic content:** answer **Yes**.
 
 **Description** (paste as is):
 
@@ -75,7 +77,7 @@ Each episode opens inside a future scene, uses the same RECORD and FORECAST mark
 |---|---|---|---|
 | 1 | The Last Job | The last human job ends on a Tuesday | Mythos, the December statement, telephone operators |
 | 2 | The Eleven-Minute War | The president's phone rings. The war is already over | Petrov, the 2010 stock market flash crash, Geneva |
-| 3 | The Day the Locks Opened | Every secret ever sent becomes readable at once | Enigma, quantum computers, the race to change the locks |
+| 3 | The Night Every Lock Opened | Every secret ever sent becomes readable at once | Enigma, quantum computers, the race to change the locks |
 | 4 | The Child Who Never Met a Teacher | She is the best student in history. She has never been in a class | AI tutoring trials, what happened when calculators arrived |
 | 5 | The Country With No Work | Everyone is paid. Nobody is needed. Year three is when it goes wrong | Alaska's dividend, basic income trials, lottery winners |
 | 6 | Enough | One vote, one switch, one night to decide | Asilomar, the ozone treaty, why bans work or fail |

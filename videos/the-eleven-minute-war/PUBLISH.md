@@ -4,14 +4,15 @@ Episode two of **The Last Invention**. Running time 14:26.
 
 ## Upload details
 
-**Title:** The War Was Over Before the President Woke Up
+**Title:** AI Fought a War While We Slept
 
-Backup titles, if click-through is weak after 48 hours:
-- What If AI Fought a War in 11 Minutes?
-- This War Lasts 11 Minutes. You Watch All of It.
+Rival titles to test:
+- The War Was Over Before the President Woke Up
+- This War Lasts 11 Minutes
 
 **Thumbnail:** `thumbnail.png`
 **Captions:** `the-eleven-minute-war.en.srt` (upload as English)
+**Rival thumbnails:** `../channel/art/ep2-thumbnail-b.png` and `ep2-thumbnail-c.png`
 **Category:** Science & Technology. Not made for kids.
 **Altered or synthetic content:** answer **Yes**. The future scenes are animated and clearly labelled, but a yes is the safe answer for a film with AI voices about war.
 
