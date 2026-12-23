@@ -4,11 +4,11 @@ Episode two of **The Last Invention**. Running time 14:26.
 
 ## Upload details
 
-**Title:** AI Fought a War While We Slept
+**Title:** The First AI War Lasts 11 Minutes
 
 Rival titles to test:
+- AI Fought a War While We Slept
 - The War Was Over Before the President Woke Up
-- This War Lasts 11 Minutes
 
 **Thumbnail:** `thumbnail.png`
 **Captions:** `the-eleven-minute-war.en.srt` (upload as English)

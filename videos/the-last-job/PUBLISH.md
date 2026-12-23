@@ -1,14 +1,14 @@
 # The Last Job: publishing pack
 
-Season one of a new channel. Channel: **Tomorrow, Probably** (setup is in `../channel/CHANNEL.md`).
+Season one of a new channel. Channel: **Tomorrow on Record** (setup is in `../channel/CHANNEL.md`).
 
 ## Upload details
 
 **Title:** AI Took Every Job. Then What?
 
 Rival titles to test:
-- The Last Human Job Ends on a Tuesday
-- What If AI Does Every Job?
+- The Last Job Humans Ever Do
+- If AI Takes All the Jobs, This Is Your Life
 
 **Thumbnail:** `thumbnail.png`
 **Captions:** `the-last-job.en.srt` (upload as English)
