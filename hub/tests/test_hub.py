@@ -50,8 +50,8 @@ def test_public_channel_text_is_allowed():
 
 
 def test_picks_the_newest_stable_flash():
-    m = lambda n, g='generateContent': {'name': 'models/' + n, 'supportedGenerationMethods': [g]}
-    assert council.pick([m('gemini-2.5-flash'), m('gemini-3.6-flash'), m('gemini-3.6-flash-lite'), m('gemini-9-flash-preview'), m('gemini-4-pro'), m('gemini-5-flash', 'embedContent')]) == 'models/gemini-3.6-flash'
+    m = lambda n: {'id': 'models/' + n}
+    assert council.pick([m('gemini-2.5-flash'), m('gemini-3.6-flash'), m('gemini-3.6-flash-lite'), m('gemini-9-flash-preview'), m('gemini-4-pro')]) == 'models/gemini-3.6-flash'
     assert council.pick([]) is None
 
 
@@ -62,11 +62,11 @@ def test_no_key_is_reported_not_hidden(monkeypatch):
     assert council.gemini() == {'on': False, 'note': 'no key saved yet'}
 
 
-def test_an_answer_leaves_out_the_thinking(monkeypatch):
+def test_an_answer_comes_back(monkeypatch):
     def call(url, body=None):
-        return {'candidates': [{'content': {'parts': [{'text': 'hmm', 'thought': True}, {'text': 'Title B'}]}}]} if body else {'models': [{'name': 'models/gemini-3-flash', 'supportedGenerationMethods': ['generateContent']}]}
+        return {'choices': [{'message': {'content': ' Title B '}}]} if body else {'data': [{'id': 'models/gemini-3-flash'}]}
     monkeypatch.setattr(council, 'call', call)
-    assert council.gemini('x')['text'] == 'Title B'
+    assert council.gemini('x') == {'on': True, 'note': 'gemini-3-flash', 'text': 'Title B'}
 
 
 # ---- numbers

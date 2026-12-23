@@ -6,7 +6,7 @@ Never send anything personal. A free plan may keep what it is sent and learn fro
 No key lives here: the cloud environment adds it to the request on the way out. With no key saved, it says so and stops."""
 import json, pathlib, re, sys, urllib.error, urllib.request
 
-GEMINI = 'https://generativelanguage.googleapis.com/v1beta/'
+GEMINI = 'https://generativelanguage.googleapis.com/v1beta/openai/'
 PERSONAL = [(r'[\w.+-]+@[\w-]+\.\w+', 'an email address'), (r'(?<![\d,.])(?:\+44|0)\d[\d ]{8,11}\b', 'a phone number'),
             (r'(?i)\b(?:curriculum vitae|my cv|a-levels?|gcses?|resit|invoice|client|customer|apprenticeship)\b', 'work or school details')]
 
@@ -16,7 +16,7 @@ def personal(text):
 
 
 def call(url, body=None):
-    req = urllib.request.Request(url, json.dumps(body).encode() if body else None, {'content-type': 'application/json', 'x-goog-api-key': 'set-by-the-environment'})
+    req = urllib.request.Request(url, json.dumps(body).encode() if body else None, {'content-type': 'application/json', 'authorization': 'Bearer set-by-the-environment'})
     with urllib.request.urlopen(req, timeout=60) as r:
         return json.load(r)
 
@@ -25,9 +25,9 @@ def pick(models):
     """The newest stable Flash model that writes text. Flash is the family with a free plan."""
     best = None
     for m in models:
-        name = m.get('name', '')
-        v = re.fullmatch(r'models/gemini-(\d+(?:\.\d+)?)-flash(-lite)?', name)
-        if v and 'generateContent' in m.get('supportedGenerationMethods', []):
+        name = m.get('id', '')
+        v = re.fullmatch(r'(?:models/)?gemini-(\d+(?:\.\d+)?)-flash(-lite)?', name)
+        if v:
             key = (float(v[1]), not v[2])
             best = max(best or (key, name), (key, name))
     return best[1] if best else None
@@ -41,15 +41,15 @@ def why(e):
 
 def gemini(prompt=None):
     try:
-        name = pick(call(GEMINI + 'models?pageSize=1000').get('models', []))
+        name = pick(call(GEMINI + 'models').get('data', []))
         if not name:
             return {'on': False, 'note': 'no free model offered'}
+        short = name.split('/')[-1]
         if prompt is None:
-            return {'on': True, 'note': name.split('/')[1]}
-        got = call(GEMINI + name + ':generateContent', {'contents': [{'parts': [{'text': prompt}]}]})
-        parts = ((got.get('candidates') or [{}])[0].get('content') or {}).get('parts') or []
-        text = ''.join(p.get('text', '') for p in parts if not p.get('thought')).strip()
-        return {'on': True, 'note': name.split('/')[1], 'text': text} if text else {'on': True, 'note': 'gave no answer'}
+            return {'on': True, 'note': short}
+        got = call(GEMINI + 'chat/completions', {'model': short, 'messages': [{'role': 'user', 'content': prompt}]})
+        text = (((got.get('choices') or [{}])[0].get('message') or {}).get('content') or '').strip()
+        return {'on': True, 'note': short, 'text': text} if text else {'on': True, 'note': 'gave no answer'}
     except (urllib.error.URLError, TimeoutError, OSError, ValueError) as e:
         return {'on': False, 'note': why(e)}
 
