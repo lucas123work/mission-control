@@ -76,6 +76,8 @@ const SOLO = (() => {
   }
   /* what it holds right now: orders decided at the last hour's close, filled at this hour's opening prices */
   function peek(L, t, at) { const W = structuredClone(L); for (const o of W.want) { const p = at(o.s); if (p) fill(W, o.s, o.f * W.eq / p, p, t, o.why); } W.want = []; return W; }
-  return { C, fresh, from, open, run, peek, worth, weight, value };
+  /* go live: a clean £10,000 at time t, put straight into what the notebook wants, at the prices of that moment. i = the last closed hour */
+  function begin(L, H, i, t, at) { open(L, t); aim(L, H, i, t); const W = peek(L, t, at); W.eq = value(W, s => at(s) || H.col(s, 3)[i]); W.nav = W.eq / POT; return W; }
+  return { C, fresh, from, open, begin, run, peek, worth, weight, value };
 })();
 if (typeof module !== 'undefined') module.exports = SOLO;

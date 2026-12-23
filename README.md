@@ -81,8 +81,9 @@ even once Printify/Shopify/TikTok pieces are wired in.
 
 Simulated trading on real prices for 24 markets: 8 coins, 6 meme coins and 10
 US stocks (as contracts that follow the share price day and night). It runs in
-the browser. No real money, no keys and no server: when the page is opened it
-trades every candle it missed, in order and by the same rules. Prices come from
+the browser. No real money, no keys and no server. Everyone starts with a clean pot the first time the page is
+opened, and only trades from then on. When it is opened again, trading carries on
+from where it stopped, through the prices since then. Prices come from
 Binance, or from the Crypto.com connector when the page is opened in Claude.
 
 - **Team.** 40 traders with £10,000 each, deciding every five minutes. Fall 10%
