@@ -98,7 +98,7 @@ const TE = (() => {
 
   const nav = (a, px) => { let e = a.cash; for (const p of a.pos) e += p.q * (px(p.s) - p.px); return e; };
   function close(S, a, p, px, t, why) {
-    const f = px * (1 - Math.sign(p.q) * SLIP[p.s]), pnl = p.q * (f - p.px) - Math.abs(p.q) * f * FEE; a.cash += pnl; a.pos = a.pos.filter(o => o !== p); a.n++; S.n++; const net = pnl - p.fee; a.wins += net > 0; S.real = (S.real || 0) + net;
+    const f = px * (1 - Math.sign(p.q) * SLIP[p.s]), pnl = p.q * (f - p.px) - Math.abs(p.q) * f * FEE; a.cash += pnl; a.pos = a.pos.filter(o => o !== p); a.n++; S.n++; const net = pnl - p.fee; a.wins += net > 0; S.real = (S.real || 0) + net; if (a.team == 'coin') S.realC = (S.realC || 0) + net;
     const tr = { id: a.id, nm: a.name, team: a.team, s: p.s, d: Math.sign(p.q), amt: p.amt, t0: p.t, p0: p.px, t1: t, p1: f, pnl: net, why0: p.why, why, R: +(net / (p.amt * p.dist / p.px)).toFixed(4), ...(p.e != null && { e: p.e }) }; S.tape.unshift(tr); if (S.tape.length > 160) S.tape.length = 160;
     emit(S, why.startsWith('Stop') ? 'stops' : a.team, t, `${a.name} ${p.q > 0 ? 'sold' : 'closed its short on'} ${COINS[p.s]} for ${net < 0 ? '−' : '+'}£${Math.abs(net).toFixed(2)}. ${why}.`, { k: 'exit', id: a.id, s: p.s, v: net });
   }
@@ -116,6 +116,9 @@ const TE = (() => {
       for (const p of [...a.pos]) { const b = bar(p.s); if (!b) continue; const d = Math.sign(p.q); if (d > 0 ? b[2] <= p.stop : b[1] >= p.stop) close(S, a, p, d > 0 ? Math.min(b[0], p.stop) : Math.max(b[0], p.stop), t, p.moved ? 'Stop, after trailing' : 'Stop loss'); }
     }
   }
+  /* pounds made or lost since the start, eliminated traders included. A new trader taking a loser's seat does not wipe the loss */
+  const made = (S, px, coin) => (coin == null ? S.real || 0 : coin ? S.realC || 0 : (S.real || 0) - (S.realC || 0)) + S.ag.reduce((x, a) => x + (coin == null || (a.team == 'coin') == !!coin ? a.pos.reduce((y, p) => y + p.q * (px(p.s) - p.px) - p.fee, 0) : 0), 0);
+  const perf = (S, px, coin) => 1 + made(S, px, coin) / (POT * (S.ag.filter(a => (a.team == 'coin') == !!coin).length || 1));
   function mark(S, px) { for (const a of S.ag) { a.eq = nav(a, px); a.nav = (a.eq - a.bonus) / POT; if (a.nav > a.peak) a.peak = a.nav; } }
   function leave(S, a, t, cause, px) { for (const p of [...a.pos]) close(S, a, p, px(p.s), t, cause); a.eq = a.cash; a.nav = (a.cash - a.bonus) / POT; S.ag = S.ag.filter(b => b !== a); S.gone.unshift({ id: a.id, name: a.name, team: a.team, gen: a.gen, par: a.par, born: a.born, died: t, nav: a.nav, n: a.n, cause }); if (S.gone.length > 60) S.gone.length = 60; S.out = (S.out || 0) + 1; }
 
@@ -154,10 +157,9 @@ const TE = (() => {
         a.ord.push({ s, d: want, dist: Math.max(g.k * at, px(s) * .004), why: why() }); room--; st.new++;
       }
     }
-    if (end % BLOCK == 0) { (S.bl ||= []).push([end, +((S.real || 0) + S.ag.reduce((x, a) => x + a.pos.reduce((y, p) => y + p.q * (px(p.s) - p.px) - p.fee, 0), 0)).toFixed(2), S.n]); if (S.bl.length > 400) S.bl.shift(); }
+    if (end % BLOCK == 0) { (S.bl ||= []).push([end, +made(S, px).toFixed(2), S.n]); if (S.bl.length > 400) S.bl.shift(); }
     if (end % (HOUR / 2) == 0) for (const a of S.ag) { a.c.push(+a.nav.toFixed(5)); if (a.c.length > 96) a.c.shift(); }
-    const F = S.ag.filter(a => a.team != 'coin'), C = S.ag.filter(a => a.team == 'coin'), av = l => l.length ? l.reduce((x, a) => x + a.nav, 0) / l.length : 1;
-    if (S.curve.length < 600 || end % HOUR == 0) S.curve.push([end, +av(F).toFixed(6), +av(C).toFixed(6), +(px(0) / S.b0[0]).toFixed(6)]); if (S.curve.length > 1500) S.curve = S.curve.filter((_, j) => j % 2 == 0 || j > 1300);
+    if (S.curve.length < 600 || end % HOUR == 0) S.curve.push([end, +perf(S, px, 0).toFixed(6), +perf(S, px, 1).toFixed(6), +(px(0) / S.b0[0]).toFixed(6)]); if (S.curve.length > 1500) S.curve = S.curve.filter((_, j) => j % 2 == 0 || j > 1300);
     S.last = end - H.u; S.runs = (S.runs || 0) + 1; return { ...st, said };
   }
   /* bars split out of a longer candle carry a fifth value. Their highs and lows are real, so stops are honest there,
@@ -173,6 +175,6 @@ const TE = (() => {
 
   /* a plain reading of each market, for the Scanner */
   function regime(H, s, i) { const x = (H.f('sma', s, 24)[i] - H.f('sma', s, 144)[i]) / H.f('atr', s, ATR)[i], v = H.f('sd', s, 24)[i] / H.f('sd', s, 144)[i]; return Number.isNaN(x) ? 'unknown' : x > 3 ? 'rising' : x < -3 ? 'falling' : v < .35 ? 'quiet' : 'ranging'; }
-  return { BAR, HOUR, DAY, BLOCK, POT, MARKETS, COINS, SLIP, FEE, R, ATR, rnd, pick, rough, coarse, TEAMS, MAKERS, N, WARM, Hist, SIG, how, hrs, genome, mutate, clean, split, fresh, join, trade, mark, settle, run, regime, nav, emit };
+  return { BAR, HOUR, DAY, BLOCK, POT, MARKETS, COINS, SLIP, FEE, R, ATR, rnd, pick, rough, coarse, TEAMS, MAKERS, N, WARM, Hist, SIG, how, hrs, genome, mutate, clean, split, fresh, join, trade, mark, made, perf, settle, run, regime, nav, emit };
 })();
 if (typeof module !== 'undefined') module.exports = TE;
