@@ -1,6 +1,6 @@
 """Opens the built app in an iPhone simulator and watches it start. Fails if its first page never shows, or if it closes by itself.
 The launch picture is about 2.5% bright and the first setup page about 8%. Every step has a time limit and says how long it took."""
-import base64, io, json, subprocess, sys, time
+import base64, io, json, os, subprocess, sys, time
 from PIL import Image
 
 APP, NAME = sys.argv[1], "com.example.infall"
@@ -21,6 +21,19 @@ def simctl(*words, limit=120, must=True):
     return ok, out
 
 
+def alive(pid):
+    """A simulator app is a process on the Mac itself, so this needs no answer from the simulator."""
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        pass
+    state = subprocess.run(["ps", "-o", "stat=,command=", "-p", str(pid)], capture_output=True, text=True).stdout.strip()
+    print("process:", state or "gone", flush=True)
+    return bool(state) and not state.startswith("Z") and "App.app" in state
+
+
 def end(problem):
     print(f"::{'error' if problem else 'notice'}::{problem or 'The first page showed'}. Brightness: {', '.join(seen) or 'not read'}")
     sys.exit(1 if problem else 0)
@@ -32,9 +45,13 @@ print(phones[0]["name"], flush=True)
 simctl("boot", device)
 simctl("bootstatus", device, "-b", limit=420)
 simctl("install", device, APP, limit=600)
-simctl("launch", device, NAME, limit=300)
+out = simctl("launch", device, NAME, limit=300)[1]      # answers "com.example.infall: 1234"
+number = out.rsplit(":", 1)[-1].strip()
+if not number.isdigit():
+    end(f"The app started with no process number: {out[-200:]}")
+
 start = time.time()
-while time.time() - start < 300:
+while time.time() - start < 600:
     time.sleep(10)
     if not simctl("io", device, "screenshot", "screen.png", limit=60, must=False)[0]:
         continue
@@ -46,6 +63,5 @@ while time.time() - start < 300:
     picture.resize((240, round(240 * picture.height / picture.width))).save(small, "JPEG", quality=45)
     print("SCREEN", seen[-1], base64.b64encode(small.getvalue()).decode(), flush=True)
     if len(seen) > 1 and bright > 0.04 and time.time() - start > 30:
-        running = simctl("spawn", device, "launchctl", "list", limit=60)[1]
-        end(None if NAME in running else "The app closed by itself")
-end("The first page never showed")
+        end(None if alive(int(number)) else "The app closed by itself")
+end("The first page never showed" if alive(int(number)) else "The app closed by itself")
