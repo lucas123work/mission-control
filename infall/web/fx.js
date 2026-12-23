@@ -32,7 +32,7 @@
       if (w !== "full") {                          // time one real frame on this device: pick the level from it, and know from the start if even the lightest is too much
         const px = new Uint8Array(4), gl = this.scene.gl, run = () => { const a = performance.now(); this.paint(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); return performance.now() - a; };
         this.cur.R = 46; run(); const ms = Math.min(run(), run());
-        if (w === "auto") this.level = ms > 34 ? 0 : ms > 15 ? 1 : ms < 6 && devicePixelRatio >= 2 ? 3 : 2; this.slow = ms > 110; if (this.slow) this.rest = C.clamp(ms * 4, 480, 3000); this.fit(); this.ms = ms; this.cur.R = 6;
+        if (w === "auto") this.level = ms > 34 ? 0 : ms > 15 ? 1 : ms < 6 && devicePixelRatio >= 2 ? 3 : 2; this.slow = ms > 110; if (this.slow) this.rest = C.clamp(ms * 5, 480, 12000); const was = this.scene.q; this.fit(); this.ms = this.scene.q === was ? ms : Math.min(ms, (run(), run())); this.cur.R = 6;
       }
       this.kick(500);
     },
@@ -76,11 +76,13 @@
     pace(gap) {
       if (this.want === "full" || gap > 5000) return; this.avg = this.seen++ ? this.avg * .85 + Math.min(gap, 1200) * .15 : Math.min(gap, 1200); this.bad = gap > 150 ? (this.bad || 0) + 1 : 0;
       const stuck = this.bad >= (gap > 700 ? 2 : 4), low = this.level === 0; if (!stuck && !(this.seen >= 12 && this.avg > 55 && !low)) return;     // one hiccup is not enough
-      if (stuck) { this.level = 0; this.slow = true; this.rest = C.clamp(gap * 4, 480, 3000); if (!low) this.fit(); } else { this.level--; this.fit(); } this.seen = this.bad = 0;
+      if (stuck) { this.level = 0; this.slow = true; this.rest = C.clamp(gap * 5, 480, 12000); if (!low) this.fit(); } else { this.level--; this.fit(); } this.seen = this.bad = 0;
     },
+    /* with nobody touching it, drawing takes at most a quarter of the time, so it never runs a phone hot or flat */
+    idle(now) { return Math.max(now - (this.used || 0) > 45000 ? 66 : 31, Math.min(1500, (this.ms || 0) * 4)); },
     loop(now) {
       requestAnimationFrame(x => this.loop(x)); if (document.hidden) return; this.see(); if (!this.on) { if (this.onframe && this.tab === "travel") this.onframe(now); return; }
-      const live = now < this.busy, gap = this.slow ? this.rest : calm.matches && !live ? 4000 : live ? 0 : now - (this.used || 0) > 45000 ? 66 : 31;
+      const live = now < this.busy, gap = this.slow ? this.rest : calm.matches && !live ? 4000 : live ? 0 : this.idle(now);
       if (this.last && now - this.last < gap) { this.ran = false; return; }
       if (this.last && this.ran && !this.slow) this.pace(now - this.last); this.ran = true;      // two pictures with no spare moment between them
       let dt = Math.min(.05, this.last ? (now - this.last) / 1000 : .016); this.last = now;

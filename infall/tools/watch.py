@@ -21,6 +21,13 @@ def simctl(*words, limit=120, must=True):
     return ok, out
 
 
+def busy():
+    """What is using the Mac's processors, so a slow start can be blamed on the right program."""
+    rows = subprocess.run(["ps", "-Ao", "pcpu=,comm="], capture_output=True, text=True).stdout.splitlines()
+    top = sorted((r.split(None, 1) for r in rows if len(r.split(None, 1)) == 2), key=lambda r: -float(r[0]))[:6]
+    print(f"busy at {time.time() - start:.0f} s, load {os.getloadavg()[0]:.0f}:", ", ".join(f"{n.rsplit('/', 1)[-1][:34]} {c}%" for c, n in top), flush=True)
+
+
 def alive(pid):
     """A simulator app is a process on the Mac itself, so this needs no answer from the simulator."""
     try:
@@ -51,9 +58,10 @@ if not number.isdigit():
     end(f"The app started with no process number: {out[-200:]}")
 
 start = time.time()
-while time.time() - start < 600:
-    time.sleep(10)
-    if not simctl("io", device, "screenshot", "screen.png", limit=60, must=False)[0]:
+while time.time() - start < 660:
+    time.sleep(20)
+    busy()
+    if not simctl("io", device, "screenshot", "screen.png", limit=200, must=False)[0]:
         continue
     picture = Image.open("screen.png").convert("RGB")
     tones = picture.convert("L").histogram()
