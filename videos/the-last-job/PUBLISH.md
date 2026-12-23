@@ -16,52 +16,9 @@ Rival titles to test:
 **Category:** Science & Technology. Not made for kids.
 **Altered or synthetic content:** answer **Yes**.
 
-**Description** (paste as is):
+**Description:** paste all of `description.txt`.
 
-> The last human job on Earth ends on a Tuesday. No explosion. No robot army. Just a light going out.
->
-> Three signs that already happened. Three futures. One decision. And one thing in this film is not what it seems.
->
-> The blue square means it really happened. The orange ring means it is one possible future.
->
-> 0:00 The last job
-> 0:59 One rule
-> 1:10 Sign one: the lock
-> 2:59 Sign two: the gift
-> 3:50 Sign three: the speed
-> 4:22 2036: ten years later
-> 5:29 We have been here before
-> 6:17 2051: twenty-five years later
-> 7:26 Who owns the machines?
-> 8:12 The third future
-> 9:38 When do we say enough?
-> 10:31 The first brick
-> 11:16 Back to Tuesday
-> 11:42 What isn't what it seems
->
-> A person had the idea. The script, voice, music and animation were made by an AI: Claude, built by Anthropic, which is one of the companies in this story.
->
-> Sources:
-> Project Glasswing: https://www.anthropic.com/glasswing
-> June access suspension: https://www.anthropic.com/news/redeploying-fable-5
-> Cryptographic weaknesses, July: https://www.anthropic.com/research/discovering-cryptographic-weaknesses
-> Joint statement, December: https://www.anthropic.com/news/joint-statement-cryptography
-> 14-day pilot: https://www.anthropic.com/news/piloting-a-speed-limit
-> PRIMA implant: https://www.sciencedaily.com/releases/2026/03/260302030640.htm
-> METR time horizons: https://metr.org/time-horizons/
-> Stanford "Canaries": https://digitaleconomy.stanford.edu/news/canariesaug26/
-> WEF Future of Jobs 2025: https://www.weforum.org/publications/the-future-of-jobs-report-2025/
-> Telephone operators: https://www.nber.org/papers/w28061
-> AI researcher survey: https://arxiv.org/abs/2401.02843
-> US and China on nuclear control: https://www.npr.org/2024/11/16/nx-s1-5193893/xitrump-biden-ai-export-controls-tariffs
-> Geneva talks, November 2026: https://www.bostonglobe.com/2026/11/21/world/ai-killer-robots-un-more-talks/
-> Petrov, 1983: https://www.aps.org/apsnews/2026/09/1983-averting-potential-nuclear-war
-> Asilomar, 1975: https://embryo.asu.edu/pages/asilomar-conference-1975
-> AlphaFold: https://deepmind.google/blog/alphafold-reveals-the-structure-of-the-protein-universe/
-> Alaska dividend: https://pfd.alaska.gov/Division-Info/Historical-Timeline
-> Keynes, 1930: https://www.npr.org/sections/money/2015/08/13/432122637/keynes-predicted-we-would-be-working-15-hour-weeks-why-was-he-wrong
-> Ozone treaty: https://www.unep.org/news-and-stories/story/thirty-years-what-montreal-protocol-doing-protect-ozone
-> Blinding laser ban, 1995: https://nuke.fas.org/control/ccw/text/protocol4.htm
+**Tags:** will ai take my job, ai jobs, ai takes all jobs, what if ai, future of ai, ai future predictions, future of work, last job, ai documentary, superintelligence, ai 2027, automation, universal basic income, artificial intelligence documentary
 
 **Pinned comment:** If you never had to do anything again, what would you still want to do? Best answers open episode two.
 

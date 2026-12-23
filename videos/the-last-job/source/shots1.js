@@ -1,4 +1,6 @@
-import {T,C,W,H,R,clamp,lerp,ss,out,expo,rng,V,nz,std,glow,mesh,box,spot,tube,prog,points,sky,person,crowd,figGeo,city,globe,arc,dust,type,width,rise,proj,rule,ll,isLand} from './core.js';
+import {T,C,W,H,R,clamp,lerp,ss,out,expo,rng,V,nz,std,glow,mesh,box,spot,tube,prog,points,sky,city,globe,arc,dust,type,width,rise,proj,rule,ll,isLand} from './core.js';
+import {emb,emb2} from './emb.js';
+import {person,crowd,figGeo} from './person.js';
 export const S={};
 const look=(c,x,y,z,tx,ty,tz)=>{c.position.set(x,y,z);c.lookAt(tx,ty,tz)};
 const hand=(c,t,k=.01)=>{c.rotation.x+=nz(t,1)*k;c.rotation.y+=nz(t,2)*k;c.rotation.z+=nz(t,3)*k*.5};
@@ -79,7 +81,7 @@ S.lock_tease=x=>{x.s.background=new T.Color('#04080d');const g=lock(x.s);lockLig
 
 const wave=(g,t,x,y,amp,c,k=1)=>{const n=130,w=11;g.save();g.fillStyle=c;for(let i=0;i<n;i++){const d=Math.abs(i-n/2);const e=x.env(t-d*.022);const v=Math.max(3,amp*e*7*Math.exp(-d*d/2600)*(.55+.45*Math.sin(i*1.7+t*9))*k);g.fillRect(W/2+(i-n/2)*w-2.5,y-v/2,5,v)}g.restore()};
 export {wave};
-S.voice_tease=x=>{x.s.background=new T.Color('#05070a');dust(x.s,900,14,'#8fa6b8',.5);const c2=x.L(1)-.1;return{u(t,P){look(x.cam,Math.sin(t*.1)*2,0,9-t*.25,0,0,0);x.cam.fov=50},o(g,t){if(t<2.6)wave(g,t,x,H/2,260,C.ink);else if(t<c2){const n=[['3','SIGNS',2.7],['3','FUTURES',3.8],['1','DECISION',5.0]];n.forEach((a,i)=>{const X=330+i*630,k=(t-a[2])/.6;rise(g,a[0],X,610,340,k,{b:900,al:'center',c:i==0?C.ice:i==1?C.amber:C.ink});rise(g,a[1],X,700,46,k-.15,{al:'center',b:700,ls:6})})}else{wave(g,t,x,H/2,260,C.ink)}}}};
+S.voice_tease=x=>{x.s.background=new T.Color('#05070a');dust(x.s,900,14,'#8fa6b8',.5);const c2=x.L(1)-.1;const M=[[0,'city_end',1.5,.30],[2.55,'chip',5.2,.42],[3.7,'shared',7,.36],[4.9,'ask',3,.30],[c2,'question',.6,.75]].map(m=>[...m,emb(x,m[1])]);return{u(t,P){let m=M[0],n=x.D;M.forEach((q,i)=>{if(t>=q[0]){m=q;n=M[i+1]?.[0]??x.D}});const z=t-m[0];m[4].u(m[2]+z,P);const f=Math.min(1,z*5)*Math.min(1,(n-t)*6);P.exp*=m[3]*f;P.streak=.15},o(g,t){if(t<2.6)wave(g,t,x,H/2,260,C.ink);else if(t<c2){const n=[['3','SIGNS',2.7],['3','FUTURES',3.8],['1','DECISION',5.0]];n.forEach((a,i)=>{const X=330+i*630,k=(t-a[2])/.6;rise(g,a[0],X,610,340,k,{b:900,al:'center',c:i==0?C.ice:i==1?C.amber:C.ink});rise(g,a[1],X,700,46,k-.15,{al:'center',b:700,ls:6})})}else{wave(g,t,x,H/2,260,C.ink)}}}};
 
 S.title=x=>{const c=nightCity(x,{seed:5,traffic:0,keep:(X,Z)=>Z<30});c.u.lit.value=0;const w=mesh(new T.PlaneGeometry(.9,1.1),glow('#ffa04a',2.2),0,5,32.8);x.s.add(w);return{u(t,P){look(x.cam,0,11,lerp(74,66,t/x.D),0,14,0);x.cam.fov=36;P.exp=1.5;P.bloom=1},o(g,t){type(g,'THE LAST JOB',W/2,430,206,{al:'center',b:900,ls:lerp(-4,8,t/x.D),a:t*5});rise(g,'THE LAST INVENTION   ·   EPISODE ONE',W/2,540,32,(t-.35)/.6,{al:'center',b:600,w:'normal',ls:6,c:C.amber})}}};
 
@@ -121,7 +123,7 @@ S.lock_crack=x=>{const s=x.s;s.background=new T.Color('#050609');const g=lock(s,
 
 S.eye=x=>{const m=new T.ShaderMaterial({uniforms:{t:{value:0},p:{value:.3},z:{value:1}},vertexShader:`varying vec2 u;void main(){u=uv*2.-1.;u.x*=1.7778;gl_Position=vec4(position.xy,0.,1.);}`,fragmentShader:`varying vec2 u;uniform float t,p,z;float h(vec2 a){a=fract(a*vec2(123.34,345.45));a+=dot(a,a+34.345);return fract(a.x*a.y);}float n(vec2 a){vec2 i=floor(a),f=fract(a);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}float fb(vec2 a){float s=0.,k=.5;for(int i=0;i<4;i++){s+=k*n(a);a*=2.1;k*=.5;}return s;}
   void main(){vec2 q=u*z;float r=length(q),a=atan(q.y,q.x)/6.28318+.5;float e=.9;float rr=(r-p)/(e-p);float per=64.;float f1=fb(vec2(a*per+fb(vec2(a*20.,rr*2.))*1.6,rr*1.5));float f2=n(vec2(a*220.,rr*3.));vec3 c=mix(vec3(.55,.30,.10),vec3(.07,.24,.32),smoothstep(.1,.5,rr+.25*(f1-.5)));c*=.25+1.7*pow(f1,1.5)+.35*f2;c+=vec3(.5,.62,.6)*pow(f1*f2,2.)*1.4*smoothstep(.0,.3,rr);c*=smoothstep(0.,.06,rr)*smoothstep(1.03,.8,rr);c*=1.-.5*smoothstep(.6,1.,rr);
-  vec3 w=vec3(.36,.34,.35)*(1.-.35*fb(q*6.))*smoothstep(2.6,.8,r);w-=vec3(.0,.12,.12)*smoothstep(.62,.7,fb(q*vec2(3.,9.)+4.));c=mix(c,w*.55,smoothstep(.96,1.04,r));
+  vec3 w=vec3(.36,.34,.35)*(1.-.35*fb(q*6.))*smoothstep(2.6,.8,r);{float vv=abs(fb(q*vec2(2.2,5.)+4.)-.47);w-=vec3(.0,.13,.13)*smoothstep(.018,.0,vv)*smoothstep(1.0,1.9,r);}c=mix(c,w*.55,smoothstep(.96,1.04,r));
   float lid=smoothstep(.0,.35,1.02-q.y-.18*q.x*q.x)*smoothstep(0.,.3,1.0+q.y-.16*q.x*q.x);c*=lid;
   vec2 g=q-vec2(-.17,.27);float win=smoothstep(.115,.1,abs(g.x))*smoothstep(.15,.135,abs(g.y))*step(.008,abs(g.x))*step(.008,abs(g.y));c+=vec3(1.2,1.35,1.5)*win*.8;c+=vec3(.6,.4,.25)*smoothstep(.12,.0,length(q-vec2(.3,-.36)))*.35;gl_FragColor=vec4(c*1.2,1.);}`,depthTest:false});const q=new T.Mesh(new T.PlaneGeometry(2,2),m);q.frustumCulled=false;x.s.add(q);
   return{u(t,P){m.uniforms.p.value=lerp(.42,.25,ss(.4,3,t))+.012*Math.sin(t*2.3);m.uniforms.z.value=lerp(1.12,.62,ss(0,x.D,t));P.exp=1.15;P.bloom=.25},o(g,t){if(t<x.L(1)+1.4){rise(g,'2',150,860,520,t/.6,{b:900,c:C.ice});rise(g,'THE GIFT',520,860,150,(t-.25)/.6,{b:900})}}}};
