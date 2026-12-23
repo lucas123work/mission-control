@@ -20,7 +20,7 @@
       if (!this.scene) { this.flat(); addEventListener("resize", () => { this.measure(); this.flat(); }); return; }
       const want = store.get("quality", "auto"); this.setQuality(want);
       addEventListener("resize", () => { this.fit(); this.measure(); this.kick(700); });
-      addEventListener("scroll", () => { this.kick(350); this.used = performance.now(); }, { passive: true });
+      addEventListener("scroll", () => { this.kick(350); this.used = performance.now(); if (this.slow) this.slide(); }, { passive: true });
       addEventListener("pointerdown", () => this.used = performance.now(), { passive: true });
       document.addEventListener("visibilitychange", () => { this.last = 0; if (!document.hidden) this.kick(400); });
       requestAnimationFrame(x => this.loop(x));
@@ -46,9 +46,13 @@
       const a = this.anchor || { x: innerWidth / 2, y: innerHeight * .28, R: 46 }, v = VIEW[this.tab], w = wide(), s = Math.max(0, scrollY), pull = Math.max(0, -scrollY), g = this.grab;   // pull the page down and you fall closer
       return { cx: a.x, cy: a.y - s * (w ? .9 : .5) + pull * .55, R: a.R * v.k * (1 - Math.min(.25, s / 2600)) * (1 + Math.min(1.1, pull / 190)), inc: C.clamp(v.inc * Math.PI / 180 + g.y, .12, 1.56), roll: v.roll * Math.PI / 180 + g.x * .55, az: g.x * 1.5, look: this.preview ?? this.look, dim: Math.min(w ? .8 : .7, Math.max(0, (s - 50) / 460)), exp: 1 };
     },
-    kick(ms = 300) { this.busy = Math.max(this.busy, performance.now() + ms); },
-    go(tab) { this.tab = tab; this.preview = null; this.measure(); if (!this.scene) { this.flat(); if (this.onframe) this.onframe(0); return; } if (!calm.matches) { this.warp = Math.max(this.warp, .85); } this.kick(1600); },
-    snap() { Object.assign(this.cur, this.goal()); this.vel = {}; this.kick(200); },
+    /* the hole is only drawn where it's seen: Progress, clients, and the full screen moments */
+    see() { const on = this.tab === "progress" || (this.tab === "do" && ((window.App || {}).pane || {}).do === "clients") || !!document.querySelector(".cine"); if (on === this.on) return; this.on = on; document.body.classList.toggle("sky", on); if (on) { this.last = 0; if (this.scene) this.measure(); this.busy = Math.max(this.busy, performance.now() + 600); } },
+    /* a slow device draws rarely, so between two pictures the last one slides and fades with the page */
+    slide() { const g = this.goal(), c = this.shown; if (!c || !this.on) return; this.cv.style.transform = `translateY(${(g.cy - c.cy).toFixed(1)}px)`; this.cv.style.opacity = C.clamp((1 - g.dim) / Math.max(.05, 1 - c.dim), 0, 1).toFixed(3); },
+    kick(ms = 300) { if (!this.scene) { this.see(); return; } this.busy = Math.max(this.busy, performance.now() + ms); },
+    go(tab) { this.tab = tab; this.preview = null; this.measure(); if (!this.scene) { this.see(); this.flat(); if (this.onframe) this.onframe(0); return; } if (!calm.matches) { this.warp = Math.max(this.warp, .85); } if (this.slow) this.last = 0; this.kick(1600); },
+    snap() { Object.assign(this.cur, this.goal()); this.vel = {}; if (this.slow) this.last = 0; this.kick(200); },
     step(dt) {
       const g = this.goal(), c = this.cur;
       for (const k in g) {
@@ -66,7 +70,7 @@
     paint() {
       const c = this.cur, a = { cx: c.cx, cy: c.cy, R: Math.max(.6, c.R), inc: c.inc, roll: c.roll, az: .4 + this.t * .012 + (c.az || 0) };
       this.scene.draw(a, window.Hole.blend(C.clamp(c.look, 0, 8)), this.t, { warp: calm.matches ? 0 : this.warp, flare: this.flare, dim: c.dim, exp: 1.02 * c.exp, steps: LEVELS[this.level].s, rip: this.rips, still: calm.matches, bri: this.bri ?? 1 });
-      this.cam = a;
+      this.cam = a; this.shown = { cy: c.cy, dim: c.dim }; this.cv.style.transform = this.cv.style.opacity = "";
     },
     /* keep timing real frames: a phone that gets hot or busy later drops a level, and at the bottom the hole only moves now and then, so taps always get through */
     pace(gap) {
@@ -75,7 +79,7 @@
       if (stuck) { this.level = 0; this.slow = true; this.rest = C.clamp(gap * 4, 480, 3000); if (!low) this.fit(); } else { this.level--; this.fit(); } this.seen = this.bad = 0;
     },
     loop(now) {
-      requestAnimationFrame(x => this.loop(x)); if (document.hidden) return;
+      requestAnimationFrame(x => this.loop(x)); if (document.hidden) return; this.see(); if (!this.on) { if (this.onframe && this.tab === "travel") this.onframe(now); return; }
       const live = now < this.busy, gap = this.slow ? this.rest : calm.matches && !live ? 4000 : live ? 0 : now - (this.used || 0) > 45000 ? 66 : 31;
       if (this.last && now - this.last < gap) { this.ran = false; return; }
       if (this.last && this.ran && live && !this.slow) this.pace(now - this.last); this.ran = live;
@@ -89,7 +93,7 @@
       const b = window.Hole.blend(C.clamp(l, 0, 8)), hex = v => "#" + v.map(x => Math.round(Math.pow(C.clamp(x, 0, 1), 1 / 2.2) * 255).toString(16).padStart(2, "0")).join(""), s = document.documentElement.style;
       s.setProperty("--acc", hex(b.mid)); s.setProperty("--hot", hex(b.hot)); s.setProperty("--deep", hex(b.cool));
     },
-    hole() { const c = this.cur; return { x: c.cx, y: c.cy, R: c.R }; },
+    hole() { const n = !this.on && document.querySelector(".hscore h1"); if (n && n.offsetParent) { const r = n.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, R: 40 }; } const c = this.cur; return { x: c.cx, y: c.cy, R: c.R }; },
     boom(p = 1) { if (calm.matches) return; this.flare = Math.min(2.2, this.flare + p); const h = this.hole(); this.rips.unshift({ x: h.x, y: h.y, r: h.R, a: 0, a0: 15 * p }); this.rips.length = Math.min(3, this.rips.length); this.kick(1500); },
     /* no WebGL: one good still, drawn once */
     flat() {

@@ -40,13 +40,8 @@ jobs:
           test -d build/Build/Products/Debug-iphonesimulator/App.app/PlugIns/InfallWidgets.appex
       - name: Open it in a simulator
         run: |
-          ID=$(xcrun simctl list devices available | grep -E "iPhone" | head -1 | grep -oE "[0-9A-F-]{36}")
-          xcrun simctl boot "$ID"; xcrun simctl bootstatus "$ID" -b
-          xcrun simctl install "$ID" build/Build/Products/Debug-iphonesimulator/App.app
-          xcrun simctl launch "$ID" com.example.infall
           python3 -m pip install --quiet --break-system-packages pillow
-          python3 tools/watch.py "$ID"
-          xcrun simctl spawn "$ID" launchctl list | grep com.example.infall || { echo "::error::The app closed by itself"; exit 1; }
+          python3 -u tools/watch.py build/Build/Products/Debug-iphonesimulator/App.app
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: first-screen, path: infall/screen.png, if-no-files-found: ignore }

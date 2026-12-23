@@ -15,7 +15,7 @@
     if (!c.on || !A.ready) return out; const left = Math.max(0, G.bar() - G.dx()), open = G.habits().filter(x => !x.done), wt = G.water(), all = G.habits();
     for (let i = 0; i < 7; i++) {
       const iso = C.addDays(t, i), today = !i;
-      if (c.morning && !(today && !open.length)) add(iso, c.morning, "One thing first", today ? open[0].name : (all[i % Math.max(1, all.length)] || { name: "Open up and pick your next step" }).name, "now");
+      if (c.morning && !(today && !open.length)) add(iso, c.morning, "One thing first", today ? (A.lineup.state().cur || {}).t || open[0].label : (all[i % Math.max(1, all.length)] || { label: "Open up and pick your next step" }).label, "now");
       if (c.water) ["11:00", "14:00", "17:00"].forEach(x => { if (!today || wt.have < wt.need) add(iso, x, "Glass of water?", today ? `${wt.have} of ${wt.need} so far` : "One tap adds it", "water"); });
       if (c.evening && !(today && !left)) add(iso, c.evening, today ? `${left} XP lights today` : "Light today before bed", "One photo and one line is enough to start", "photo");
       if (c.week && C.weekday(iso) === 6) add(iso, "18:00", "Your week is in", "See what moved, and pick one thing for the next", "progress-week");

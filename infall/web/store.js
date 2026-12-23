@@ -2,7 +2,7 @@
    Writes go out one at a time per document, quick taps are joined into one write, and a slow save never makes the screen jump back. */
 (function () {
   "use strict";
-  const APP = window.APP || {}, COLS = ["ventures", "leads", "tasks", "dates", "captures", "roadmap", "opps", "reviews", "days", "bosses", "journal", "places", "spend", "people", "prep", "stories", "built", "study", "rewards", "challenges"];
+  const APP = window.APP || {}, COLS = ["ventures", "leads", "tasks", "dates", "captures", "roadmap", "opps", "reviews", "days", "bosses", "journal", "places", "spend", "people", "prep", "stories", "built", "study", "rewards", "challenges", "lineup", "hub"];
   const ONES = { metrics: APP.clients || "metrics/clients", player: "player/main", weather: "weather/latest" };
   const S = { metrics: null, player: null, weather: null }; COLS.forEach(c => S[c] = []);
   const isObj = x => x && typeof x === "object" && !Array.isArray(x);

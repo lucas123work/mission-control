@@ -7,14 +7,14 @@
 **Keywords (100 max):** habit,tracker,routine,goals,travel,journal,streak,water,focus,study,planner,offline,breathing
 
 **Promotional text (170 max)**
-Open it and see the one thing to do next. Finish it and watch it fall in. Works on a plane, keeps everything on your phone, and never asks you to sign up.
+Open it and see today as a line you can follow, one stop at a time. Works on a plane, keeps everything on your phone, and never asks you to sign up.
 
 **Description**
-Infall shows you one next step. Finish it and it falls into a black hole that grows, day by day, as you do.
+Infall sets out your day as a numbered line-up, with one big card for the stop you're on. Finish things and a black hole grows, day by day, as you do.
 
 Five small habits that change with the kind of day: work, study, travel or rest.
 
-- A next step, picked for the time of day
+- A line-up for today, built from your habits, quests, revision and applications
 - Habits, side quests and 7-day challenges
 - A 15-minute workout you can do in any room
 - Travel journal with one photo a day, a map of where you've been, and a daily budget
@@ -32,4 +32,4 @@ Infall is not medical advice.
 
 **App Privacy answers:** Data Not Collected. (Check again if you add accounts, crash reports or syncing.)
 **Age rating:** expected 4+. Answer Apple's questions yourself when you get there.
-**Screenshots to take on a phone:** Now, a quest falling in, Travel map, weekly recap, widgets on a Home Screen.
+**Screenshots to take on a phone:** Today, a quest falling in, Travel map, weekly recap, widgets on a Home Screen.

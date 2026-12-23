@@ -1,12 +1,43 @@
-"""Watches the app start in a simulator, and fails if its first page never shows.
-The launch picture is about 2.5% bright and the first setup page about 8%."""
-import base64, io, subprocess, sys, time
+"""Opens the built app in an iPhone simulator and watches it start. Fails if its first page never shows, or if it closes by itself.
+The launch picture is about 2.5% bright and the first setup page about 8%. Every step has a time limit and says how long it took."""
+import base64, io, json, subprocess, sys, time
 from PIL import Image
 
-device, start, seen, shown = sys.argv[1], time.time(), [], False
-while time.time() - start < 240:
+APP, NAME = sys.argv[1], "com.example.infall"
+seen = []
+
+
+def simctl(*words, limit=120, must=True):
+    start = time.time()
+    try:
+        r = subprocess.run(["xcrun", "simctl", *words], capture_output=True, text=True, timeout=limit)
+        ok, out = r.returncode == 0, (r.stdout + r.stderr).strip()
+    except subprocess.TimeoutExpired:
+        ok, out = False, f"no answer in {limit} s"
+    if words[0] != "list":
+        print(f"{'ok  ' if ok else 'FAIL'} {words[0]}: {time.time() - start:.0f} s {'' if ok else out[-300:]}", flush=True)
+    if must and not ok:
+        end(f"The simulator failed at '{words[0]}': {out[-200:]}")
+    return ok, out
+
+
+def end(problem):
+    print(f"::{'error' if problem else 'notice'}::{problem or 'The first page showed'}. Brightness: {', '.join(seen) or 'not read'}")
+    sys.exit(1 if problem else 0)
+
+
+phones = [d for l in json.loads(simctl("list", "devices", "available", "-j")[1])["devices"].values() for d in l if d["name"].startswith("iPhone")]
+device = phones[0]["udid"]
+print(phones[0]["name"], flush=True)
+simctl("boot", device)
+simctl("bootstatus", device, "-b", limit=420)
+simctl("install", device, APP, limit=180)
+simctl("launch", device, NAME, limit=180)
+start = time.time()
+while time.time() - start < 300:
     time.sleep(10)
-    subprocess.run(["xcrun", "simctl", "io", device, "screenshot", "screen.png"], check=True, capture_output=True)
+    if not simctl("io", device, "screenshot", "screen.png", limit=60, must=False)[0]:
+        continue
     picture = Image.open("screen.png").convert("RGB")
     tones = picture.convert("L").histogram()
     bright = sum(tones[90:]) / sum(tones)
@@ -15,7 +46,6 @@ while time.time() - start < 240:
     picture.resize((240, round(240 * picture.height / picture.width))).save(small, "JPEG", quality=45)
     print("SCREEN", seen[-1], base64.b64encode(small.getvalue()).decode(), flush=True)
     if len(seen) > 1 and bright > 0.04 and time.time() - start > 30:
-        shown = True
-        break
-print(f"::{'notice' if shown else 'error'}::The first page {'showed' if shown else 'never showed'}. Brightness: {', '.join(seen)}")
-sys.exit(0 if shown else 1)
+        running = simctl("spawn", device, "launchctl", "list", limit=60)[1]
+        end(None if NAME in running else "The app closed by itself")
+end("The first page never showed")

@@ -1,0 +1,122 @@
+/* today.css: the Today screen, and the calmer look every screen now shares. The black hole lives on Progress; everywhere else the ground is plain so the numbers are easy to read.
+   Colour means one thing only: which part of life a stop belongs to. */
+:root{--bg:#17181b;--p1:#222428;--p2:#222428;--panel:#222428;--line:rgba(255,255,255,.09);--ink:#f6f4ee;--ink2:#c3c2bd;--ink3:#9d9d9b;--money:#f5c451;--body:#ff8f9f;--career:#7fb4ff;--mind:#5fd9b4;--up:#5fd9a0;--down:#ff8a70}
+html{--acc:#f6f4ee!important;--hot:#fff!important;--deep:#55565c!important;--onacc:#17181b}
+.a-all{--c:#efece3}
+body:not(.sky) #sky,body:not(.sky) #shade{display:none}
+body:not(.sky) .head .hole{visibility:hidden}
+body:not(.sky) .plate{background:var(--panel);border-color:transparent}
+#lens{background:rgba(255,255,255,.13);box-shadow:none}
+#dock{background:#2b2d32;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1),0 10px 34px rgba(0,0,0,.5)}
+#plus{background:var(--ink);color:#17181b;box-shadow:none}
+.btn.main{background:var(--ink);color:#17181b;box-shadow:none}
+.pill,.lvl{background:var(--panel);box-shadow:none}
+
+#now{display:block;height:auto;min-height:0;max-width:1480px;padding-bottom:calc(var(--dockh) + 40px)}
+.hub{display:grid;gap:14px}
+.lane,.side{display:grid;gap:14px;align-content:start}
+.two2{display:grid;gap:14px}
+.box{background:var(--panel);border-radius:22px;padding:18px;scroll-margin-top:calc(var(--st) + 60px)}
+.box h2,.ln h2{font:700 20px/1.2 var(--ui);letter-spacing:-.02em}
+.th{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;flex-wrap:wrap}
+.th .row{gap:4px 14px}.th .seg{flex:0 1 206px}
+.box .more,.ln .more{margin:0 -8px;font-size:15px;color:var(--ink);text-decoration:underline;text-decoration-color:rgba(255,255,255,.35);text-underline-offset:4px}
+.note{color:var(--ink2);font-size:14.5px}
+.up{color:var(--up)}.down{color:var(--down)}
+
+/* the count, and the day as one bar */
+.hscore{display:flex;align-items:flex-end;gap:16px;padding:6px 2px 0}
+.hscore h1{font-family:var(--dis);font-stretch:112%;line-height:.86;letter-spacing:-.04em;display:flex;align-items:baseline;flex:none}
+.hscore h1 b{font-size:clamp(72px,21vw,104px);font-weight:760}
+.hscore h1 span{font-size:clamp(34px,9vw,46px);font-weight:560;color:var(--ink2)}
+.hscore .date{font-size:18px;font-weight:650;line-height:1.2;min-height:44px;display:flex;align-items:flex-end;text-align:left;text-decoration:underline;text-decoration-color:rgba(255,255,255,.35);text-underline-offset:4px}
+.hscore p{color:var(--ink2);font-size:15px;margin-top:3px}
+.hscore>div{padding-bottom:4px}
+.segs{display:flex;gap:4px;margin-top:16px}
+.segs i{flex:1;height:12px;border-radius:4px;background:color-mix(in srgb,var(--c) 24%,var(--bg));transition:background .4s}
+.segs .on{background:var(--c)}.segs .is{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink)}
+
+/* the one thing to do now: a solid block of that part of life's colour */
+.hero{background:var(--c);color:#17181b;border-radius:26px;padding:20px;display:grid;gap:10px;align-content:start;transition:background .4s}
+.hk{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:15px;font-weight:650}
+.hk span{font-weight:560;opacity:.82}
+.hero h2{font:740 clamp(27px,7.4vw,36px)/1.08 var(--ui);letter-spacing:-.032em;text-wrap:balance;overflow-wrap:anywhere}
+.hd{font-size:16.5px;line-height:1.4;max-width:52ch;overflow-wrap:anywhere}
+.hero .btn{color:#17181b;box-shadow:none}
+.hero .sub{background:rgba(23,24,27,.12)}
+.hero .row{margin-top:2px}
+.hgo{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;margin-top:8px}
+.hgo .btn{min-height:60px;border-radius:20px;font-size:18px}
+.hero .done{background:#17181b;color:#fff}
+.hero .done .ic{width:22px;height:22px}
+.hero :focus-visible{outline-color:#17181b}
+
+#hStrip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#hStrip button{background:var(--panel);border-radius:16px;padding:10px 12px;min-height:60px}
+#hStrip b{display:block;font-size:20px;font-weight:700;letter-spacing:-.02em}
+#hStrip small{font-size:13px;color:var(--ink2)}
+
+/* the line itself */
+.ln{padding:0 2px}
+.part{font-size:15px;font-weight:600;color:var(--ink2);padding:14px 0 4px 58px}
+.stop{display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;align-items:stretch;position:relative}
+.stop+.stop::before{content:"";position:absolute;left:21px;top:-8px;height:16px;width:3px;border-radius:2px;background:color-mix(in srgb,var(--c) 45%,var(--bg))}
+.stop .tick{width:44px;min-height:54px;display:grid;place-items:center;position:relative}
+.tick span{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:680 14.5px/1 var(--num);background:var(--bg);color:var(--c);box-shadow:inset 0 0 0 2.5px var(--c);transition:background .3s,color .3s}
+.tick .ic{width:18px;height:18px}
+.stop.ok .tick span{background:var(--c);color:#17181b}
+.stop.is .tick span{background:var(--ink);color:#17181b;box-shadow:none}
+.stop .name{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:54px;padding:7px 0}
+.stop b{font-weight:570;font-size:16.5px;line-height:1.28;overflow-wrap:anywhere}
+.stop small{color:var(--ink2);font-size:14px;flex:none;font-variant-numeric:tabular-nums}
+.stop.is b{font-weight:720}
+.stop.ok b{color:var(--ink3);font-weight:500}
+
+
+.apps button{display:grid;grid-template-columns:58px minmax(0,1fr);gap:12px;align-items:center;width:100%;min-height:64px;padding:9px 0;border-top:1px solid var(--line)}
+.apps{margin-top:8px}
+.dl{font-size:27px;font-weight:700;letter-spacing:-.03em;line-height:1;text-align:center;border-radius:14px;padding:8px 2px;background:rgba(255,255,255,.07)}
+.dl small{display:block;font:500 13px/1.2 var(--ui);letter-spacing:0;margin-top:2px}
+.soon .dl{background:var(--career);color:#17181b}
+.apps b{display:block;font-weight:620;font-size:16px;line-height:1.25}
+.apps span>small{color:var(--ink2);font-size:14px;line-height:1.3;display:block}.apps .soon .dl small{color:#17181b}
+.pips{display:flex;gap:4px;margin-top:6px}.pips i{width:26px;height:5px;border-radius:3px;background:rgba(255,255,255,.14)}.pips .on{background:var(--career)}
+.rv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:8px 0 14px}
+.rv b{display:block;font-size:34px;font-weight:700;letter-spacing:-.03em;line-height:1.1}.rv small{color:var(--ink2);font-size:14px}
+.wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-bottom:10px}
+.wk button{display:grid;justify-items:center;align-content:center;gap:3px;min-height:62px;border-radius:14px;background:rgba(255,255,255,.07);text-align:center}
+.wk small{font-size:13px;letter-spacing:-.01em;color:var(--ink2)}.wk b{font-size:15px;font-weight:680}
+.wk [aria-pressed=true]{background:var(--mind);color:#17181b}.wk [aria-pressed=true] small{color:#17181b}
+#hApply .btn{margin-top:12px}
+.box[hidden]{display:none!important}
+#hStrip button{display:grid;align-content:start;gap:2px}
+#hStrip small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.25}
+.wbars{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin-top:12px;text-align:center}
+.wbars div{display:grid;gap:5px}.wbars small{font-size:13px;color:var(--ink2);font-variant-numeric:tabular-nums}
+.wbars span{height:92px;display:flex;align-items:flex-end;border-bottom:1px solid rgba(255,255,255,.3)}
+.wbars i{display:block;width:100%;min-height:2px;border-radius:4px 4px 0 0;background:#76787f}.wbars .lit i{background:var(--mind)}
+
+@media(min-width:700px){.two2{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}}
+@media(min-width:980px){
+  #now{padding-bottom:120px;display:block}
+  .hub{grid-template-columns:minmax(340px,5fr) minmax(0,8fr);gap:28px;align-items:start}
+  .hero{padding:24px}.hero h2{font-size:32px}
+  .stop .tick,.stop .name{min-height:48px}
+  .two2{gap:16px}.side{gap:16px}
+  .stop .name:hover b,.apps button:hover b{text-decoration:underline;text-underline-offset:3px}
+}
+@media(min-width:980px) and (max-width:1199px){.two2{grid-template-columns:minmax(0,1fr)}}
+
+/* one column on a phone and a small tablet, in the order you need things: count, next stop, numbers, line-up, then the detail */
+@media(max-width:979px){.lane,.side,.two2,.col{display:contents}#hScore{order:1}#hHero{order:2}#hStrip{order:3}.ln{order:4}#hWeek{order:5}#hApply{order:6}#hRevise{order:7}.hub{grid-template-columns:minmax(0,1fr)}}
+@media(min-width:700px) and (max-width:979px){.hub{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}#hScore,#hHero,#hStrip,.ln{grid-column:1/-1}}
+@media(min-width:980px){.col{display:grid;gap:16px;align-content:start}}
+#edge::before{height:calc(var(--st) + 66px);background:linear-gradient(180deg,var(--bg) 60%,rgba(23,24,27,0))}
+#edge::after{height:calc(var(--sb) + 96px);background:linear-gradient(0deg,var(--bg) 20%,rgba(23,24,27,0))}
+#hScore{padding-top:14px}
+.sheet{background:#26282d}
+body:not(.sky) .head h1,body:not(.sky) .head p,body:not(.sky) .sec h2,body:not(.sky) .sec p,body:not(.sky) .sec .more{text-shadow:none}
+body:not(.sky) .head>div:first-child::before,body:not(.sky) .sec::before,body:not(.sky) .sec>div::before,body:not(.sky) .sec>*::before{background:none}
+.seg{background:rgba(255,255,255,.08)}.seg.stick{background:#2b2d32}
+body.sky #edge::before{background:linear-gradient(180deg,rgba(2,2,7,.8) 50%,rgba(2,2,7,0))}
+body.sky #edge::after{background:linear-gradient(0deg,rgba(2,2,7,.95) 20%,rgba(2,2,7,0))}

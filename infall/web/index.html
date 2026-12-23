@@ -12,8 +12,9 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Infall">
-<meta name="theme-color" content="#020207">
+<meta name="theme-color" content="#17181b">
 <link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="today.css">
 </head>
 <body class="boot">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -93,17 +94,7 @@
 </header>
 
 <main id="views">
-  <section class="view" id="now" aria-label="Now">
-    <div class="stage">
-      <div class="hole">
-        <svg id="ring" viewBox="0 0 220 220" aria-hidden="true"><circle class="g" cx="110" cy="110" r="100"/><circle class="t" cx="110" cy="110" r="100"/><circle class="q" cx="110" cy="110" r="100" pathLength="100" transform="rotate(-90 110 110)"/><circle class="p" cx="110" cy="110" r="100" pathLength="100" transform="rotate(-90 110 110)"/><circle class="d" r="6"/></svg>
-        <button class="core" id="core"><b id="xpN">0</b><span id="xpT"></span></button>
-      </div>
-    </div>
-    <div class="plate next" id="next" aria-live="polite"></div>
-    <div class="orbs" id="orbs" role="group"></div>
-    <div class="tiles" id="tiles"></div>
-  </section>
+  <section class="view" id="now" aria-label="Today"></section>
   <section class="view" id="do" aria-label="Do" hidden></section>
   <section class="view" id="travel" aria-label="Travel" hidden></section>
   <section class="view" id="progress" aria-label="Progress" hidden></section>
@@ -112,7 +103,7 @@
 
 <nav id="dock" aria-label="Sections">
   <i id="lens"></i>
-  <button role="tab" data-tab="now" aria-selected="true"><svg class="ic" viewBox="0 0 24 24"><use href="#i-now"/></svg><span>Now</span></button>
+  <button role="tab" data-tab="now" aria-selected="true"><svg class="ic" viewBox="0 0 24 24"><use href="#i-list"/></svg><span>Today</span></button>
   <button role="tab" data-tab="do" aria-selected="false"><svg class="ic" viewBox="0 0 24 24"><use href="#i-do"/></svg><span>Do</span></button>
   <button id="plus" aria-label="Add something" aria-expanded="false"><svg class="ic" viewBox="0 0 24 24"><use href="#i-plus"/></svg></button>
   <button role="tab" data-tab="travel" aria-selected="false"><svg class="ic" viewBox="0 0 24 24"><use href="#i-globe"/></svg><span>Travel</span></button>
@@ -136,6 +127,7 @@
 <script src="globe.js"></script>
 <script src="moments.js"></script>
 <script src="now.js"></script>
+<script src="today.js"></script>
 <script src="do.js"></script>
 <script src="travel.js"></script>
 <script src="progress.js"></script>

@@ -37,7 +37,7 @@
       G.setProfile({ name: n.value.trim(), goal: g.value.trim(), goalDate: d.value || null, field: fl || null, season: { from: f.value, to: t.value } }); Say.say("Saved", "flag");
     } });
   }
-  function typesSheet() { let v = [...G.profile().types]; sheet("Kinds of day", [h("p", { class: "dim" }, "Pick the ones you have. You choose which kind today is from the top of Now."), chips(C.TYPES.map(x => [x.id, x.name, x.icon]), v, n => { if (!n.length) return false; v = n; }, true), h("div", { class: "facts" }, C.TYPES.map(x => h("div", {}, x.name, h("b", {}, `lit at ${x.bar} XP`))))], { save: () => { G.setProfile({ types: C.TYPES.map(x => x.id).filter(x => v.includes(x)) }); Say.say("Saved", "check"); } }); }
+  function typesSheet() { let v = [...G.profile().types]; sheet("Kinds of day", [h("p", { class: "dim" }, "Pick the ones you have. You choose which kind today is from the top of Today."), chips(C.TYPES.map(x => [x.id, x.name, x.icon]), v, n => { if (!n.length) return false; v = n; }, true), h("div", { class: "facts" }, C.TYPES.map(x => h("div", {}, x.name, h("b", {}, `lit at ${x.bar} XP`))))], { save: () => { G.setProfile({ types: C.TYPES.map(x => x.id).filter(x => v.includes(x)) }); Say.say("Saved", "check"); } }); }
   const WHEN = { morning: ["Morning", [360, 660]], day: ["Daytime", [600, 1140]], evening: ["Evening", [1020, 1320]], night: ["Night", [1200, 1590]] };
   A.habitsSheet = type => {
     const types = [...new Set([type || G.typeNow(), ...G.profile().types])].sort((a, b) => C.TYPES.findIndex(x => x.id === a) - C.TYPES.findIndex(x => x.id === b)), ids = Object.fromEntries(types.map(x => [x, [...G.habitIds(x)]])), box = h("div", { class: "stack" }), touched = new Set(); let t = type || G.typeNow(), adding = false;

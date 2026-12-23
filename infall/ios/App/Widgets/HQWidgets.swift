@@ -99,17 +99,21 @@ struct NowView: View {
     let e: Entry
     @Environment(\.widgetFamily) var family
     var next: HQStore.Habit? { e.s.dailies.first { !$0.done } }
-    var done: Int { e.s.dailies.filter(\.done).count }
+    var line: HQStore.Line? { e.s.line.flatMap { $0.all > 0 ? $0 : nil } }          // the line-up when the app has set one out today, else the habits
+    var done: Int { line?.done ?? e.s.dailies.filter(\.done).count }
+    var all: Int { max(1, line?.all ?? e.s.dailies.count) }
+    var step: String? { if let line { return line.done >= line.all ? nil : line.text.isEmpty ? next?.label ?? "Open for the next stop" : line.text }; return next?.label }
     var hour: Int { Calendar.current.component(.hour, from: e.date) }
     var lines: (String, String) {
+        if let line { return step.map { ("\(line.done) of \(line.all) done", $0) } ?? ("All \(line.all) done", "See you tomorrow") }
         guard let next else { return e.s.dailies.isEmpty ? ("Open Infall", "Pick your habits") : ("All done", "See you tomorrow") }
         switch hour { case ..<12: return ("This morning", next.label); case ..<17: return ("\(e.s.dailies.count - done) to go", "Next: \(next.label)"); case ..<21: return ("Tonight", next.label); default: return ("Before bed", next.label) }
     }
     var body: some View {
         switch family {
-        case .accessoryCircular: Gauge(value: Double(done), in: 0...Double(max(1, e.s.dailies.count))) { Text("Done") } currentValueLabel: { Text("\(done)") }.gaugeStyle(.accessoryCircularCapacity).containerBackground(.clear, for: .widget)
-        case .accessoryRectangular: VStack(alignment: .leading) { Text("\(done) of \(e.s.dailies.count) done").font(.headline); Text(next.map { "Next: \($0.label)" } ?? "See you tomorrow"); ProgressView(value: Double(done), total: Double(max(1, e.s.dailies.count))) }.containerBackground(.clear, for: .widget)
-        case .accessoryInline: Text(next.map { "Next: \($0.label), \(done) of \(e.s.dailies.count)" } ?? "All done today").containerBackground(.clear, for: .widget)
+        case .accessoryCircular: Gauge(value: Double(done), in: 0...Double(all)) { Text("Done") } currentValueLabel: { Text("\(done)") }.gaugeStyle(.accessoryCircularCapacity).containerBackground(.clear, for: .widget)
+        case .accessoryRectangular: VStack(alignment: .leading) { Text("\(done) of \(all) done").font(.headline); Text(step.map { "Next: \($0)" } ?? "See you tomorrow"); ProgressView(value: Double(done), total: Double(all)) }.containerBackground(.clear, for: .widget)
+        case .accessoryInline: Text(step.map { "\(done) of \(all). \($0)" } ?? "All done today").containerBackground(.clear, for: .widget)
         case .systemSmall: VStack(spacing: 8) { Hole(done: e.s.dailies.map(\.done)) { Text("\(done)").font(.title2.bold()) }; button }.space("now")
         default:
             HStack(spacing: 16) {

@@ -8,10 +8,13 @@ enum HQStore {
     struct Habit: Codable, Hashable { var id: String; var label: String; var done: Bool }
     struct Water: Codable, Hashable { var have: Int; var need: Int }
     struct Countdown: Codable, Hashable { var t: String; var date: String }
+    /// Today's line-up in the app: how far along it is, and the stop you're on. `habit` is set when that stop can be ticked from a widget.
+    struct Line: Codable, Hashable { var done: Int; var all: Int; var text: String; var habit: String }
     struct Summary: Codable, Hashable {
         var level = 0, into = 0, need = 1, streak = 0, xp = 0, bar = 40
         var name = "", day = ""
         var dailies: [Habit] = [], dates: [Countdown] = [], water = Water(have: 0, need: 8)
+        var line: Line?
 
         init() {}
         init(from decoder: Decoder) throws {           // a field that is missing keeps its empty value
@@ -19,6 +22,7 @@ enum HQStore {
             func get<T: Decodable>(_ k: CodingKeys, _ d: T) -> T { (try? c.decodeIfPresent(T.self, forKey: k)) ?? d }
             level = get(.level, 0); into = get(.into, 0); need = max(1, get(.need, 1)); streak = get(.streak, 0); xp = get(.xp, 0); bar = max(1, get(.bar, 40))
             name = get(.name, ""); day = get(.day, ""); dailies = get(.dailies, []); dates = get(.dates, []); water = get(.water, Water(have: 0, need: 8))
+            line = (try? c.decodeIfPresent(Line.self, forKey: .line)) ?? nil
         }
     }
     struct Ticks: Codable { var day = ""; var done: [String] = []; var water = 0 }
@@ -38,9 +42,13 @@ enum HQStore {
     static func read(_ now: Date = Date()) -> Summary {
         var s = Summary()
         if let d = box.data(forKey: "summary"), let v = try? JSONDecoder().decode(Summary.self, from: d) { s = v }
-        if s.day != today(now) { s.dailies = s.dailies.map { Habit(id: $0.id, label: $0.label, done: false) }; s.water.have = 0; s.xp = 0 }
-        let t = ticks(now)
+        if s.day != today(now) { s.dailies = s.dailies.map { Habit(id: $0.id, label: $0.label, done: false) }; s.water.have = 0; s.xp = 0; s.line = nil }
+        let t = ticks(now), before = s.dailies.filter(\.done).map(\.id)
         s.dailies = s.dailies.map { Habit(id: $0.id, label: $0.label, done: $0.done || t.done.contains($0.id)) }
+        if let l = s.line, !t.done.isEmpty {             // a stop ticked on the widget has moved on, and the app says what comes after it
+            let extra = t.done.filter { id in !(before.contains(id)) }.count
+            s.line = extra == 0 ? l : Line(done: min(l.all, l.done + extra), all: l.all, text: t.done.contains(l.habit) ? "" : l.text, habit: t.done.contains(l.habit) ? "" : l.habit)
+        }
         s.water.have = max(s.water.have, t.water)
         return s
     }
