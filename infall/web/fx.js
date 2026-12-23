@@ -27,7 +27,7 @@
     },
     fit() { const l = LEVELS[this.level]; this.scene.q = l.q; this.scene.size(innerWidth, innerHeight, Math.min(l.d, Math.max(1, devicePixelRatio || 1))); },
     setQuality(w) {
-      store.set("quality", w); this.slow = false;
+      store.set("quality", w); this.slow = false; this.want = w; this.avg = 0; this.seen = 0; this.rest = 480;
       this.level = w === "full" ? 3 : w === "light" ? 0 : 2; this.fit();
       if (w === "auto") {                          // time one real frame on this device and pick the level from it
         const px = new Uint8Array(4), gl = this.scene.gl, run = () => { const a = performance.now(); this.paint(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); return performance.now() - a; };
@@ -68,10 +68,17 @@
       this.scene.draw(a, window.Hole.blend(C.clamp(c.look, 0, 8)), this.t, { warp: calm.matches ? 0 : this.warp, flare: this.flare, dim: c.dim, exp: 1.02 * c.exp, steps: LEVELS[this.level].s, rip: this.rips, still: calm.matches, bri: this.bri ?? 1 });
       this.cam = a;
     },
+    /* keep timing real frames: a phone that gets hot or busy later drops a level, and at the bottom the hole only moves now and then, so taps always get through */
+    pace(gap) {
+      if (this.want === "full" || gap > 5000) return; this.avg = this.seen++ ? this.avg * .85 + Math.min(gap, 1200) * .15 : Math.min(gap, 1200); this.bad = gap > 150 ? (this.bad || 0) + 1 : 0;
+      const stuck = this.bad >= 4, low = this.level === 0; if (!stuck && !(this.seen >= 12 && this.avg > 55 && !low)) return;     // one hiccup is not enough
+      if (stuck) { this.level = 0; this.slow = true; this.rest = C.clamp(gap * 4, 480, 3000); if (!low) this.fit(); } else { this.level--; this.fit(); } this.seen = this.bad = 0;
+    },
     loop(now) {
       requestAnimationFrame(x => this.loop(x)); if (document.hidden) return;
-      const live = now < this.busy, gap = this.slow ? 480 : calm.matches && !live ? 4000 : live ? 0 : now - (this.used || 0) > 45000 ? 66 : 31;
-      if (this.last && now - this.last < gap) return;
+      const live = now < this.busy, gap = this.slow ? this.rest : calm.matches && !live ? 4000 : live ? 0 : now - (this.used || 0) > 45000 ? 66 : 31;
+      if (this.last && now - this.last < gap) { this.ran = false; return; }
+      if (this.last && this.ran && live && !this.slow) this.pace(now - this.last); this.ran = live;
       let dt = Math.min(.05, this.last ? (now - this.last) / 1000 : .016); this.last = now;
       if (this.slow || calm.matches) { Object.assign(this.cur, this.goal()); this.warp = 0; this.flare *= .4; this.rips = []; if (!calm.matches) this.t += .3; } else { let n = Math.ceil(dt / .017); while (n--) this.step(dt / Math.ceil(dt / .017)); }
       this.paint(); this.tint(); if (this.onframe) this.onframe(now);
