@@ -8,7 +8,7 @@
   function idb() { return new Promise((ok, no) => { const r = indexedDB.open(NAME, 1); r.onupgradeneeded = () => r.result.createObjectStore("docs"); r.onsuccess = () => ok(r.result); r.onerror = () => no(oops("unavailable", "Storage is off on this device")); }); }
   async function open() {
     const d = await idb(), mem = new Map(), subs = new Set(), chan = "BroadcastChannel" in window ? new BroadcastChannel(NAME) : null;
-    const tx = (mode, f) => new Promise((ok, no) => { const t = d.transaction("docs", mode), r = f(t.objectStore("docs")); t.oncomplete = () => ok(r && r.result); t.onerror = t.onabort = () => no(oops(t.error && t.error.name === "QuotaExceededError" ? "quota_exceeded" : "unavailable")); });
+    const tx = (mode, f) => new Promise((ok, no) => { const t = d.transaction("docs", mode), r = f(t.objectStore("docs")); if (mode === "readwrite" && t.commit) t.commit(); t.oncomplete = () => ok(r && r.result); t.onerror = t.onabort = () => no(oops(t.error && t.error.name === "QuotaExceededError" ? "quota_exceeded" : "unavailable")); });
     await new Promise((ok, no) => { const r = d.transaction("docs").objectStore("docs").openCursor(); r.onsuccess = () => { const c = r.result; if (!c) return ok(); if (!BIG(c.key)) mem.set(c.key, c.value); c.continue(); }; r.onerror = () => no(oops("unavailable")); });
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => { });
     const snap = p => ({ id: p.split("/").pop(), exists: mem.has(p), data: () => mem.has(p) ? clone(mem.get(p)) : undefined, metadata: { fromCache: false, hasPendingWrites: false } });
