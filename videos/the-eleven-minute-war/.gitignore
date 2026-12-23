@@ -1,0 +1,15 @@
+node_modules/
+seg/
+st/
+out/
+out.js
+*.wav
+*.npz
+*.mp4
+ch/
+join/
+old/
+rv/
+th/
+out_render.js
+*.log
