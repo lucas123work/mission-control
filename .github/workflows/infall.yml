@@ -24,7 +24,7 @@ jobs:
           set -o pipefail
           npm test 2>&1 | tee test.log || { grep -E "FAIL|not ok|error:" test.log | head -9 | sed 's/^/::error::/'; exit 1; }
   iphone:
-    runs-on: macos-latest
+    runs-on: macos-26-intel    # the Apple silicon queue was full
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
