@@ -56,7 +56,7 @@ footer{border-top:1px solid var(--line);padding-block:22px 48px;font-size:14px;c
 </style></head><body>
 <header><h1><svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="31" fill="none" stroke="#ffb469" stroke-width="11"/><rect x="29" y="29" width="22" height="22" rx="1.5" fill="#7fd0ff"/></svg>Tomorrow on Record</h1>
 <p id="status" role="status">Opening your numbers…</p>
-<button class="main" id="full">Update every video</button></header>
+<button class="main" id="full">Update everything</button></header>
 <main>
 <p class="note" id="note" hidden></p>
 <div class="hero">
@@ -98,11 +98,11 @@ function draw(){
  $('videos').replaceChildren(...all.length?all.map(x=>{const r=el('div','row'),h=el('div'),t=el('span','',x.t||'Untitled'),bar=el('div','bar'),w=n(b?.[x.p]?.videos?.[x.i]?.v);bar.style.cssText=`width:${100*(x.v||0)/top}%;background:var(--${x.p})`;h.append(t,el('strong','num',f(n(x.v))));
   r.append(h,bar,el('p','small soft',[x.p==='yt'?(x.k==='video'?'YouTube film':'YouTube Short'):'TikTok',n(x.l)!=null?f(x.l)+(x.l===1?' like':' likes'):'',n(x.c)!=null?f(x.c)+(x.c===1?' comment':' comments'):'',w!=null&&n(x.v)!=null?(x.v-w>=0?'+':'')+f(x.v-w)+' since '+day(b.id):''].filter(Boolean).join(' · ')));return r}):[el('p','soft',ready?'No video has been read yet.':'Loading…')]);
  chart();plan();
- $('foot').replaceChildren(el('p','','YouTube totals: '+clock(L.yt?.at)+'. YouTube videos: '+clock(L.yt?.videosAt)+'. TikTok videos: '+clock(L.tt?.videosAt)+'. TikTok followers: '+clock(L.tt?.at)+'.'),el('p','','YouTube totals update free each time you open this page. TikTok views update by themselves as often as your vidIQ credits allow, and every number is read each morning.'),el('p','',credits?`vidIQ credits left: ${f(credits.left)}. They refill on ${new Date(credits.reset).toLocaleDateString('en-GB',{day:'numeric',month:'long'})}.`:'vidIQ credits left: not read yet.'));
- $('full').textContent=busy?'Updating…':'Update every video ('+cost()+' credits)';$('full').disabled=busy||!mcp||(credits&&credits.left<cost());
+ $('foot').replaceChildren(el('p','','YouTube totals: '+clock(L.yt?.at)+'. YouTube videos: '+clock(L.yt?.videosAt)+'. TikTok videos: '+clock(L.tt?.videosAt)+'. TikTok followers: '+clock(L.tt?.at)+'.'),el('p','','YouTube totals update free each time you open this page. TikTok views update by themselves as often as your vidIQ credits allow. The blue button reads everything now.'),el('p','',credits?`vidIQ credits left: ${f(credits.left)}. They refill on ${new Date(credits.reset).toLocaleDateString('en-GB',{day:'numeric',month:'long'})}.`:'vidIQ credits left: not read yet.'));
+ $('full').textContent=busy?'Updating…':'Update everything ('+cost()+' credits)';$('full').disabled=busy||!mcp||(credits&&credits.left<cost());
 }
 const hasFilm=()=>Object.values(L.yt?.videos||{}).some(v=>v.k==='video')||(n(L.yt?.count)||0)>Object.keys(L.yt?.videos||{}).length;
-const cost=()=>hasFilm()?15:10;
+const cost=()=>hasFilm()?20:15;
 function posted(p){if(p[1]==='yt')return Object.values(L.yt?.videos||{}).some(v=>v.k==='video'&&(v.t||'').toLowerCase().includes(p[4].toLowerCase()));const r=new RegExp('part '+p[5]+' of '+p[6]+'(?!\\d)','i');return Object.values(L.tt?.videos||{}).some(v=>r.test(v.t||''))}
 function plan(){const now=uk(),todo=PLAN.filter(p=>!posted(p)),x=todo.find(p=>p[0].slice(0,10)>=now)||todo[0];
  if(x){const late=x[0]<ukt(),d=x[0].slice(0,10)===now?'today':day(x[0]);$('when').textContent=(late?'Was due ':'Next up: ')+d+' at '+x[0].slice(11)+' UK on '+(x[1]==='yt'?'YouTube':'TikTok');$('what').textContent=x[2];$('cap').textContent=x[4];$('copy').textContent=x[1]==='yt'?'Copy title':'Copy caption';$('copy').onclick=async e=>{try{await navigator.clipboard.writeText(x[4]);e.target.textContent='Copied'}catch{e.target.textContent='Press and hold the text to copy'}}}
@@ -127,18 +127,19 @@ let q=Promise.resolve();
 function save(patch){for(const k in patch){const old=L[k]||{};L={...L,[k]:{...old,...patch[k],videos:{...old.videos,...patch[k].videos}}}}
  draw();if(!db)return;const id=uk();q=q.then(async()=>{for(const path of ['state/latest','days/'+id]){const r=db.doc(path);try{await r.update(patch)}catch(e){if(e?.code!=='invalid_argument')throw e;const s=await r.get();if(!s.exists)await r.set(patch)}}}).catch(()=>note('These numbers are live, but they could not be saved just now.'))}
 async function free(){lastFree=Date.now();const {p}=await call('vidiq_user_channels');const c=(p?.channels||[]).find(c=>[c.id,c.channelId].includes(YT)||String(c.handle||'').replace('@','').toLowerCase()==='tomorrowonrecord');linked=!!c;
- if(c){const o={at:Date.now()};for(const [a,b] of [['subs','subscriberCount'],['views','viewCount'],['count','videoCount']]){const v=c[b]==null?null:n(+c[b]);if(v!=null)o[a]=v}save({yt:o});note('')}else note('vidIQ is connected, but your YouTube channel is not linked inside it yet, so YouTube totals only update each morning. Use the YouTube link Claude sent you in the chat, or link the channel at app.vidiq.com.')}
+ if(c){const o={at:Date.now()};for(const [a,b] of [['subs','subscriberCount'],['views','viewCount'],['count','videoCount']]){const v=c[b]==null?null:n(+c[b]);if(v!=null)o[a]=v}save({yt:o});note('')}else note('vidIQ is connected, but your YouTube channel is not linked inside it yet, so YouTube totals cannot update. Link the channel at app.vidiq.com.')}
 async function bal(){const {p}=await call('vidiq_balance');if(n(p?.totalCredits)!=null)credits={left:p.totalCredits,reset:p.renewableResetsAt};else if(p?.type==='unlimited')credits={left:1e6,reset:Date.now()+864e5}}
 async function tiktok(){const {text}=await call('vidiq_tiktok_profile_videos',{handle:TT}),vs={};const num=x=>{const m=/([\d.,]+)\s*([KMB])?/i.exec(x||'');return m?Math.round(parseFloat(m[1].replace(/,/g,''))*({K:1e3,M:1e6,B:1e9}[(m[2]||'').toUpperCase()]||1)):null};
  for(const b of text.split(/^### /m).slice(1)){const id=/^(\d{8,})/.exec(b)?.[1],v=num(/([\d.,]+\s*[KMB]?) views?/i.exec(b)?.[1]);if(!id||v==null)continue;const o={v},l=num(/([\d.,]+\s*[KMB]?) likes?/i.exec(b)?.[1]),c=num(/([\d.,]+\s*[KMB]?) comments?/i.exec(b)?.[1]),t=/^> "?([\s\S]*?)"?\s*$/m.exec(b)?.[1];if(l!=null)o.l=l;if(c!=null)o.c=c;if(t)o.t=t.replace(/\s+/g,' ').trim().slice(0,220);vs[id]=o}
  if(!Object.keys(vs).length)throw{code:'unreadable'};save({tt:{videos:vs,videosAt:Date.now(),paidAt:Date.now()}})}
+async function followers(){const {text}=await call('vidiq_tiktok_profile',{handle:TT}),g=k=>{const m=new RegExp('([\\d.,]+)\\s*([KMB])?\\s+'+k,'i').exec(text);return m?Math.round(parseFloat(m[1].replace(/,/g,''))*({K:1e3,M:1e6,B:1e9}[(m[2]||'').toUpperCase()]||1)):null},a=g('followers?'),b=g('likes?');if(a==null)throw{code:'unreadable'};const o={followers:a,at:Date.now()};if(b!=null)o.likes=b;save({tt:o})}
 async function youtube(){const vs={};for(const k of hasFilm()?['short','long']:['short']){const {p}=await call('vidiq_channel_videos',{channelId:YT,videoFormat:k});for(const x of p?.videos||[]){const o={t:x.title,k:k==='long'?'video':'short'};if(n(x.viewCount)!=null)o.v=x.viewCount;if(n(x.likeCount)!=null)o.l=x.likeCount;if(n(x.commentCount)!=null)o.c=x.commentCount;vs[x.videoId]=o}}
  if(Object.keys(vs).length)save({yt:{videos:vs,videosAt:Date.now()}})}
 // An automatic TikTok read costs 5 credits: spread what is left evenly until the refill, at most every 15 minutes.
 const due=()=>{if(!credits||credits.left<5)return false;const days=Math.max(1,(new Date(credits.reset)-Date.now())/864e5),gap=Math.max(.25,5*24*days/credits.left)*36e5;return Date.now()-(L.tt?.paidAt||0)>=gap};
 async function claim(){const u=new Date().toISOString().slice(0,10);try{if(localStorage.claim===u)return;localStorage.claim=u}catch{}try{await call('vidiq_daily_credits_claim')}catch{}}
 async function run(full){if(busy||!mcp)return;busy=true;draw();say('Reading live numbers…');let bad=null;const t=async g=>{try{await g()}catch(e){bad=e}};
- await t(free);if(!bad||bad.code==='unreadable'){await claim();await t(bal);if(full){await t(youtube);await t(tiktok);await t(bal)}else if(ready&&due()){await t(tiktok);await t(bal)}}
+ await t(free);if(!bad||bad.code==='unreadable'){await claim();await t(bal);if(full){await t(youtube);await t(tiktok);await t(followers);await t(bal)}else if(ready&&due()){await t(tiktok);await t(bal)}}
  busy=false;if(bad){note(why(bad));say('Showing saved numbers')}else say('Live, checked '+clock(Date.now()));draw()}
 $('full').onclick=()=>run(true);draw();
 const ro=new ResizeObserver(()=>chart());ro.observe($('chart'));
