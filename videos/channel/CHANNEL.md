@@ -76,6 +76,8 @@ View counts read from YouTube on 23 December 2026.
 - **Length:** on Species, the 17 listed titles of 45 characters or fewer had a median of 0.89M views, against 0.51M for the 13 longer ones. That is a small sample, and older videos have had longer to collect views.
 - **What people type into YouTube:** "will AI take over jobs", "will AI take my job", "AI take over the world", "AI takeover scenario", "AI war", "AI 2027 documentary", "AI future predictions". These phrases are in the keywords.
 
+- **Thumbnails:** we compared eight hits and four flops from Species. Both groups look alike: dark, one red accent, a few white words, often a simple chart with an arrow. So the idea matters more than the style. The `-c` rivals use our own version of the one-line chart.
+
 These are established channels. A new one should not expect numbers like this.
 
 ## Why these choices
@@ -86,7 +88,7 @@ The studies below were read through search summaries, because the pages could no
 |---|---|---|
 | Titles of about 30 to 45 characters | A 1of10 report on 300,000+ viral 2025 videos links titles of 30 characters or fewer to about 60% more views | One study |
 | "AI" near the start of the title | On a new channel nobody knows us, so the title has to state the topic. "We're Not Ready for Superintelligence" has 11.5 million views with a plain, short, topic-first title | One example and judgement |
-| Three words or fewer on the thumbnail | vidIQ's 2026 thumbnail study found most breakout thumbnails do this. The 1of10 report found text went with about 19% fewer views, which is why one rival for episode 1 has no text | Studies disagree, so test it |
+| Three words or fewer on the thumbnail | vidIQ's 2026 thumbnail study found most breakout thumbnails do this. The 1of10 report found text went with about 19% fewer views | Studies disagree, so test it |
 | Faces only as a rival | vidIQ found faces in 80% of top performers. A 300,000-video study found no difference | Studies disagree, so test it |
 | Test titles and thumbnails | The team behind that 11 million view film called A/B testing crucial | Good |
 | Sunday, 15:00 UK (10:00 in New York) | Buffer (1.8 million videos) puts Sunday 10:00 first for long videos. vidIQ (40 million) has Sunday about 3.5% above average | Small effect |

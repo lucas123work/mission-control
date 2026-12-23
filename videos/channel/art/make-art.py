@@ -14,11 +14,9 @@ def shade(im,k=.75,e=.5):
 S=(1280,720)
 # episode 1
 a=crop('last_window_01.png',.19,.25,.40,S,1.25);T(a,(44,170),'LAST',200,CR);T(a,(44,365),'ONE',200,OR);a.save('ep1-thumbnail-b.png')
-crop('city_open_01.png',.20,.17,.62,S,1.7,1.1,1.15).save('ep1-thumbnail-c.png')
 # episode 2
 b=shade(crop('pres2.png',.05,.19,.62,S,1.2),.6,.42);T(b,(44,70),"IT'S",200,CR);T(b,(44,262),'OVER',200,OR);b.save('ep2-thumbnail-b.png')
 e=shade(crop('p3.png',.15,.27,.54,S,1.12,1.15),.80,.50);T(e,(40,70),'TOO',215,CR);T(e,(40,272),'LATE',215,OR);ImageDraw.Draw(e).rounded_rectangle((50,548,300,656),12,fill='#ff4a36');ImageDraw.Draw(e).text((74,560),'2041',font=F(74),fill=CR);e.save('ep2-thumbnail-main.png')
-c=crop('b623.5.png',.05,.16,.80,S,1.05,1.1,1.1);T(c,(44,40),'11 MINUTES',150,CR);c.save('ep2-thumbnail-c.png')
 # logo: what happened (blue square) inside what might (orange ring)
 n=3200;i=Image.new('RGB',(n,n),INK);d=ImageDraw.Draw(i);d.ellipse((380,380,2820,2820),outline=OR,width=340);d.rounded_rectangle((1190,1190,2010,2010),40,fill=BL);i=i.resize((800,800),Image.LANCZOS);i.save('logo-800.png')
 # banner, everything important inside the 1546x423 area every device shows
@@ -26,6 +24,7 @@ g=crop('last_window_00.png',.0,.12,.74,(2560,1440),1.25,1.05)
 g=shade(g,.45,.62);x=540
 T(g,(x,535),'TOMORROW',136,CR,blur=20);T(g,(x,668),'ON RECORD',136,OR,blur=20);T(g,(x+4,832),'True stories. Possible futures. You decide.',42,CR,600,16);g.save('banner-2560x1440.png')
 q=g.copy();ImageDraw.Draw(q).rectangle((507,508,2053,931),outline='red',width=4);q.resize((1280,720)).save('chk_banner.jpg')
+import charts
 sheet=Image.new('RGB',(1940,1660),'#0f0f0f')
 o='/home/user/mission-control/videos/';L=[o+'the-last-job/thumbnail.png','ep1-thumbnail-b.png','ep1-thumbnail-c.png','ep2-thumbnail-main.png','ep2-thumbnail-b.png','ep2-thumbnail-c.png']
 for k,p in enumerate(L):
