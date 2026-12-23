@@ -11,8 +11,8 @@ _p=json.load(open('e2/probe.json'))['flash']['b'];_c=next(i/4 for i,b in enumera
 FL=[dict(t=0,tiles=[tile([82,820,862,1038])]),dict(t=24,tiles=[tile([350,850,1570,1000],LOW)]),dict(t=_c-.24,tiles=[tile([82,820,862,1038])])]
 c1='e1';sv=L(c1,'survey',1);cv=L(c1,'curve',3)
 OV={'e1':{
- 'years':dict(seg=[dict(t=0,tiles=[tile([214,270,600,545],[60,300,455,330]),tile([1320,270,1706,545],[565,300,455,330])])]),
- 'rule':dict(seg=[dict(t=0,tiles=[tile([300,306,748,768],[60,300,960,430],1.0),tile([1108,306,1688,768],[60,770,960,430],1.0)])]),
+ 'years':dict(seg=[dict(t=0,tiles=[tile([466,390,1458,690],[60,330,960,420])]),dict(t=2.76,tiles=[tile([214,270,600,545],[60,300,455,330]),tile([1320,270,1706,545],[565,300,455,330])])]),
+ 'rule':dict(seg=[dict(t=0,tiles=[tile([330,425,1590,670],[60,600,960,300])]),dict(t=L('e1','rule',1),tiles=[tile([300,306,748,768],[60,300,960,430],1.0),tile([1108,306,1688,768],[60,770,960,430],1.0)])]),
  'title':dict(kmax=1),
  'bugs':dict(seg=[dict(t=0,tiles=[tile([110,690,1374,912])]),dict(t=11.7,tiles=[tile([110,650,1466,806],[60,820,960,130]),tile([110,806,1130,950],[60,970,960,160])])]),
  'protein':dict(zones={0:LOW,1:[60,1080,960,120],2:[60,1080,960,120]}),
@@ -30,7 +30,7 @@ OV={'e1':{
  'dna':dict(z=1.9),
 },'e2':{
  'rule':dict(seg=[dict(t=0,tiles=[tile([300,270,754,734],[60,300,960,430],1.0),tile([1112,270,1690,734],[60,770,960,430],1.0)]),dict(t=5.6,tiles=[tile([522,410,1398,798])])]),
- 'ghosts':dict(cam=[[0,2.3],[15.208,1.778]],seg=[dict(t=0,tiles=[tile([1380,950,1838,1000],LOW)]),dict(t=9.5,tiles=[tile([82,814,482,1030],LOW)]),dict(t=15.208,tiles=[AN()])]),
+ 'ghosts':dict(cam=[[0,2.3],[15.208,1.778]],seg=[dict(t=0,tiles=[tile([1380,950,1838,1000],LOW)]),dict(t=10.12,tiles=[tile([82,814,482,1030],LOW)]),dict(t=15.208,tiles=[AN()])]),
  'vision':dict(seg=[dict(t=0,tiles=[AN(0,0,1920,725),tile([80,790,440,1034],LOW)]),dict(t=L('e2','vision',2)+3,tiles=[AN(0,0,1920,725),tile([82,735,1182,920],LOW)])]),
  'patriot':dict(cam=[[0,1.9],[8.208,1.778]],seg=[dict(t=0,tiles=[]),dict(t=8.2,bg='#010503',tiles=[tile([362,156,1150,968],[90,290,900,500]),tile([1150,310,1778,768],[60,820,960,400])]),dict(t=18.6,tiles=[tile([650,882,1270,994])])]),
  'flash':dict(z=2.0,seg=FL),
