@@ -22,7 +22,7 @@ jobs:
       - name: Tests
         run: |
           set -o pipefail
-          npm test 2>&1 | tee test.log || { grep -E "FAIL|not ok|error:" test.log | head -9 | sed 's/^/::error::/'; exit 1; }
+          npm test 2>&1 | tee test.log || { grep -E "FAIL|not ok|FAULT|error:" test.log | head -9 | sed 's/^/::error::/'; exit 1; }
   iphone:
     runs-on: macos-26-intel    # the Apple silicon queue was full
     timeout-minutes: 40
@@ -44,11 +44,9 @@ jobs:
           xcrun simctl boot "$ID"; xcrun simctl bootstatus "$ID" -b
           xcrun simctl install "$ID" build/Build/Products/Debug-iphonesimulator/App.app
           xcrun simctl launch "$ID" com.example.infall
-          sleep 25
-          xcrun simctl io "$ID" screenshot screen.png
-          xcrun simctl spawn "$ID" launchctl list | grep com.example.infall || { echo "::error::The app closed by itself"; exit 1; }
           python3 -m pip install --quiet --break-system-packages pillow
-          python3 -c "from PIL import Image; i=Image.open('screen.png').convert('L'); h=i.histogram(); n=sum(h); b=sum(h[90:])/n; print(f'::notice::The first screen is drawn: {i.size}, {b:.1%} bright'); assert b>.002, 'blank screen'"
+          python3 tools/watch.py "$ID"
+          xcrun simctl spawn "$ID" launchctl list | grep com.example.infall || { echo "::error::The app closed by itself"; exit 1; }
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: first-screen, path: infall/screen.png, if-no-files-found: ignore }
