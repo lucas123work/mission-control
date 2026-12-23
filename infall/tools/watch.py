@@ -31,8 +31,8 @@ device = phones[0]["udid"]
 print(phones[0]["name"], flush=True)
 simctl("boot", device)
 simctl("bootstatus", device, "-b", limit=420)
-simctl("install", device, APP, limit=180)
-simctl("launch", device, NAME, limit=180)
+simctl("install", device, APP, limit=600)
+simctl("launch", device, NAME, limit=300)
 start = time.time()
 while time.time() - start < 300:
     time.sleep(10)

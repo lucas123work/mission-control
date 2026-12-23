@@ -29,10 +29,10 @@
     setQuality(w) {
       store.set("quality", w); this.slow = false; this.want = w; this.avg = 0; this.seen = 0; this.rest = 480;
       this.level = w === "full" ? 3 : w === "light" ? 0 : 2; this.fit();
-      if (w === "auto") {                          // time one real frame on this device and pick the level from it
+      if (w !== "full") {                          // time one real frame on this device: pick the level from it, and know from the start if even the lightest is too much
         const px = new Uint8Array(4), gl = this.scene.gl, run = () => { const a = performance.now(); this.paint(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); return performance.now() - a; };
         this.cur.R = 46; run(); const ms = Math.min(run(), run());
-        this.level = ms > 34 ? 0 : ms > 15 ? 1 : ms < 6 && devicePixelRatio >= 2 ? 3 : 2; this.slow = ms > 110; this.fit(); this.ms = ms; this.cur.R = 6;
+        if (w === "auto") this.level = ms > 34 ? 0 : ms > 15 ? 1 : ms < 6 && devicePixelRatio >= 2 ? 3 : 2; this.slow = ms > 110; if (this.slow) this.rest = C.clamp(ms * 4, 480, 3000); this.fit(); this.ms = ms; this.cur.R = 6;
       }
       this.kick(500);
     },
@@ -75,14 +75,14 @@
     /* keep timing real frames: a phone that gets hot or busy later drops a level, and at the bottom the hole only moves now and then, so taps always get through */
     pace(gap) {
       if (this.want === "full" || gap > 5000) return; this.avg = this.seen++ ? this.avg * .85 + Math.min(gap, 1200) * .15 : Math.min(gap, 1200); this.bad = gap > 150 ? (this.bad || 0) + 1 : 0;
-      const stuck = this.bad >= 4, low = this.level === 0; if (!stuck && !(this.seen >= 12 && this.avg > 55 && !low)) return;     // one hiccup is not enough
+      const stuck = this.bad >= (gap > 700 ? 2 : 4), low = this.level === 0; if (!stuck && !(this.seen >= 12 && this.avg > 55 && !low)) return;     // one hiccup is not enough
       if (stuck) { this.level = 0; this.slow = true; this.rest = C.clamp(gap * 4, 480, 3000); if (!low) this.fit(); } else { this.level--; this.fit(); } this.seen = this.bad = 0;
     },
     loop(now) {
       requestAnimationFrame(x => this.loop(x)); if (document.hidden) return; this.see(); if (!this.on) { if (this.onframe && this.tab === "travel") this.onframe(now); return; }
       const live = now < this.busy, gap = this.slow ? this.rest : calm.matches && !live ? 4000 : live ? 0 : now - (this.used || 0) > 45000 ? 66 : 31;
       if (this.last && now - this.last < gap) { this.ran = false; return; }
-      if (this.last && this.ran && live && !this.slow) this.pace(now - this.last); this.ran = live;
+      if (this.last && this.ran && !this.slow) this.pace(now - this.last); this.ran = true;      // two pictures with no spare moment between them
       let dt = Math.min(.05, this.last ? (now - this.last) / 1000 : .016); this.last = now;
       if (this.slow || calm.matches) { Object.assign(this.cur, this.goal()); this.warp = 0; this.flare *= .4; this.rips = []; if (!calm.matches) this.t += .3; } else { let n = Math.ceil(dt / .017); while (n--) this.step(dt / Math.ceil(dt / .017)); }
       this.paint(); this.tint(); if (this.onframe) this.onframe(now);

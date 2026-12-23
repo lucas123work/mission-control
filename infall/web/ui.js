@@ -65,11 +65,11 @@
   const Say = {
     t: 0, q: [], say(text, ic, ms = 2200) { this.q.push({ text, ic: ic || "star", ms }); if (!this.on) this.next(); },
     undo(text, fn) { this.act(text, "Undo", fn, "check"); },
-    act(text, act, fn, ic) { this.q.unshift({ text, ic: ic || "star", ms: 5200, act, fn }); clearTimeout(this.t); this.next(); },
+    act(text, act, fn, ic) { this.q.unshift({ text, ic: ic || "star", ms: 7000, act, fn }); clearTimeout(this.t); this.next(); },
     next() {
       const el = $("#toast"), m = this.cur = this.q.shift(); clearTimeout(this.t); if (!m) { this.on = false; el.classList.remove("on"); return; } this.on = true;
       const show = () => { fill(el, icon(m.ic), h("span", {}, m.text), m.act ? h("button", { onclick: () => { m.fn(); this.next(); } }, m.act) : null); el.classList.add("on"); }; if (el.classList.contains("on") && !calm.matches) { el.classList.remove("on"); setTimeout(show, 200); } else show();
-      const live = $("#live"); live.textContent = ""; setTimeout(() => live.textContent = m.text, 60); this.t = setTimeout(() => this.next(), this.q.length ? Math.min(m.ms, 1500) : m.ms);
+      const live = $("#live"); live.textContent = ""; setTimeout(() => live.textContent = m.text, 60); this.t = setTimeout(() => this.next(), this.q.length && !m.act ? Math.min(m.ms, 1500) : m.ms);
     }, clear() { this.q = []; this.next(); }
   };
 
