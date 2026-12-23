@@ -197,3 +197,14 @@ textbook`, `python -m arena.study seed 1 2 ... 12` and `python -m arena.study
 report`. Tests: `pytest tests`.
 
 This is an experiment, not financial advice.
+
+## Behind the scenes jobs
+
+`hub/` holds the small scripts the scheduled jobs use. No keys or personal data
+belong in this repository: working files go in `.hub/`, which git ignores.
+
+- `hub/pulse.py`: refreshes the trading and channel numbers.
+- `hub/backup.py`: packs the dashboard's saved rows into one file it can restore. It refuses to save a copy that looks cut short.
+- `hub/council.py`: asks a second AI about public channel work. It refuses prompts that look personal.
+
+`python -m pytest hub/tests tests` runs the checks. GitHub runs them on every push.

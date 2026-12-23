@@ -99,4 +99,4 @@ A click only helps if people stay. YouTube picks the winner of its own title and
 ## Money
 
 - YouTube can refuse to pay channels that look mass-produced or built from a template. Reviewers judge the whole channel. Keep each film a new story with its own research.
-- Full ad money currently needs 1,000 subscribers plus 4,000 watch hours in a year. YouTube has announced higher requirements from 1 February 2027, so expect to need more. Check the YouTube Partner Program page before you apply.
+- **Rules change on 1 February 2027.** From then, new applicants need 1,000 subscribers plus either 8,000 watch hours in a year or 20 million qualified Shorts views in 90 days. Long episodes are the realistic route. Source: [YouTube Help](https://support.google.com/youtube/answer/12843009).
