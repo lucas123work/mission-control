@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Live trading team</title>
+<meta name="claude:search" content="Live trading team: 40 simulated trading agents with £10,000 each, trading coins, meme coins and shares on real live prices, plus Solo, one learning trader with a single £10,000 pot. A glowing orb sits in a ring of agents that light up and speak as they work, beside a live candlestick chart, a trade feed, open trades and a leaderboard where losers are eliminated and winners cloned. Also: paper trading bot, AI trading desk, trading simulator, survival of the fittest.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=Orbitron:wght@600;700&family=Rajdhani:wght@500;600;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#05060d;--panel:#0d1020;--panel2:#161a30;--line:#262b4a;--ink:#eef0fb;--mute:#a3a9cb;--blue:#4cc3ff;--violet:#a772ff;--teal:#33e6c7;--amber:#ffab4a;--rust:#ff6d88;--mono:"IBM Plex Mono",ui-monospace,monospace;--disp:Orbitron,Rajdhani,sans-serif}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:12px}
+body{margin:0;background:radial-gradient(900px 620px at 18% 330px,#1a1650 0,#0000 70%),radial-gradient(700px 500px at 100% 0,#0a2c4a88 0,#0000 70%),var(--bg);color:var(--ink);font:500 17px/1.4 Rajdhani,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p,dl,dd{margin:0}h1{font:700 clamp(22px,3vw,34px)/1.1 var(--disp)}h2{font:600 19px/1.2 var(--disp)}h3{font-size:18px}
+.n{font-family:var(--mono);font-variant-numeric:tabular-nums}.mute{color:var(--mute)}.up{color:var(--teal)}.dn{color:var(--rust)}a{color:var(--blue)}
+button{font:inherit;color:inherit;background:var(--panel2);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:6px 14px;cursor:pointer}:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.wrap{max-width:1360px;margin:auto;padding:18px clamp(14px,2.5vw,32px) 60px;display:grid;gap:18px}
+header{display:flex;justify-content:space-between;gap:16px;align-items:start}header>div:last-child{text-align:right}#run{font-size:15px;line-height:1.25;margin-top:3px}
+.pot{font:600 clamp(23px,3.2vw,36px)/1.1 var(--mono);white-space:nowrap}#st i{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--amber);margin-right:8px;box-shadow:0 0 12px currentColor}#st.on i{background:var(--teal);color:var(--teal)}#st.bad i{background:var(--rust);color:var(--rust)}
+.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:22px;align-items:start}.col{display:grid;gap:16px}
+.say{display:grid;grid-template-columns:52px minmax(0,1fr);gap:4px 14px;min-height:112px;align-content:start;padding:15px;border:1.5px solid #0000;border-radius:18px;background:linear-gradient(#0a0d1c,#0a0d1c) padding-box,linear-gradient(110deg,var(--teal),#3b6fd8 40%,var(--violet)) border-box}
+.say .ic{grid-row:span 2;width:52px;height:52px;border-radius:13px;display:grid;place-items:center;border:1px solid var(--k);background:color-mix(in srgb,var(--k) 16%,#0a0d1c);color:var(--k)}.say b{font:600 18px var(--disp)}.say small{font-size:16px;color:var(--k);margin-left:8px}.say p{font-size:18px;line-height:1.3}.say p:after{content:"";display:inline-block;width:9px;height:17px;background:var(--k);margin-left:4px;vertical-align:-2px;opacity:.7}.say.done p:after{opacity:0}
+.ic svg,.node svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ring{position:relative;height:clamp(590px,150vw,660px)}.ring canvas{position:absolute;inset:0;width:100%;height:100%}
+#orb{inset:auto;left:50%;top:50%;width:var(--o);height:var(--o);transform:translate(-50%,-50%)}.ring{--o:min(300px,74vw)}
+.core{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;pointer-events:none;text-shadow:0 1px 12px #000,0 0 3px #000}.core b{display:block;font:700 21px var(--disp)}
+.flat #orb{border-radius:50%;background:radial-gradient(circle at 34% 28%,#cbbcff 0,#5a53e6 22%,#121a4d 58%,#1fb6d6 100%);box-shadow:0 0 70px #5a53e688}
+.node{all:unset;box-sizing:border-box;position:absolute;transform:translate(-50%,-26px);width:76px;display:grid;justify-items:center;gap:3px;cursor:pointer;color:var(--k);font-size:15px;line-height:1.1;text-align:center}
+.node span{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;border:1.5px solid color-mix(in srgb,var(--k) 55%,#0000);background:radial-gradient(circle at 50% 30%,color-mix(in srgb,var(--k) 34%,#0a0d1c),#080a16);transition:transform .3s,box-shadow .3s}.node em{font-style:normal;color:var(--ink);font-weight:600;text-shadow:0 0 6px #000,0 0 6px #000}
+.node.hot span{color:#fff;border-color:var(--k);transform:scale(1.14);box-shadow:0 0 0 4px color-mix(in srgb,var(--k) 25%,#0000),0 0 26px var(--k)}.node:focus-visible span{outline:2px solid var(--amber);outline-offset:3px}
+.panel{background:#0b0e1ce6;border:1px solid var(--line);border-radius:16px;padding:15px;display:grid;gap:11px;align-content:start}.hd{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.chips{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}.chips button{flex:none;display:grid;text-align:left;line-height:1.2;padding:6px 12px;position:relative}.chips button[aria-pressed=true]{border-color:var(--blue);background:#12304a}.chips .n{font-size:14px}.chips i{position:absolute;right:7px;top:7px;min-width:18px;height:18px;border-radius:9px;background:var(--violet);color:#0b0716;font:600 12px/18px var(--mono);text-align:center}
+#chart{height:340px;position:relative}.lab{color:var(--mute);font-size:16px}
+.row{display:grid;grid-template-columns:54px minmax(0,1fr) auto;gap:1px 10px;padding:8px 0;border-bottom:1px solid var(--line);align-items:baseline}.row time{font:500 14px var(--mono);color:var(--mute)}.row p{grid-column:2/-1;color:var(--mute);font-size:16px;line-height:1.25}.row:last-child{border:0}
+.lk{all:unset;cursor:pointer;font-weight:700}.lk:focus-visible{outline:2px solid var(--amber)}.lk:before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--k);margin-right:7px}
+.buy{color:var(--amber);font-weight:700}.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}
+.bd{display:grid;grid-template-columns:24px minmax(0,1fr) 66px 66px;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line);cursor:pointer}.bd .n{text-align:right;font-size:15px}.bd svg{width:66px;height:22px}
+.op{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 12px;padding:9px 0;border-bottom:1px solid var(--line);cursor:pointer}.op .bar{grid-column:1/-1;height:5px;border-radius:3px;background:#1c2140;position:relative;overflow:hidden}.op .bar i{position:absolute;top:0;bottom:0;border-radius:3px}
+.view{display:grid;gap:18px}#back{border-color:var(--teal)}#back .big{font-size:24px}.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:5px;background:#0b0e1c;border:1px solid var(--line);border-radius:16px;max-width:680px;width:100%}.tabs button{background:none;border:1px solid #0000;border-radius:12px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 14px}.tabs b{font:600 17px var(--disp)}.tabs .n{font-size:14px}.tabs [aria-selected=true]{background:linear-gradient(110deg,#123a52,#2b2158);border-color:#4a57a0}
+.huge{font:600 clamp(38px,8vw,60px)/1 var(--mono);letter-spacing:-.02em}.solo{border-color:#5b4bb0;background:radial-gradient(420px 220px at 85% 0,#3a2a8a66,#0000 75%),#0b0e1ce6}
+.seg{display:flex;gap:4px}.seg button{min-height:44px;padding:4px 12px;background:none;border-color:#0000;color:var(--mute)}.seg [aria-pressed=true]{background:var(--panel2);border-color:var(--line);color:var(--ink)}
+.blk{display:flex;align-items:stretch;gap:3px;height:130px}.blk div{flex:1;position:relative;border-radius:4px;background:linear-gradient(#1c2140,#1c2140) center/100% 1px no-repeat}.blk i{position:absolute;left:12%;right:12%;border-radius:3px;min-height:2px}.blk .now i{outline:1.5px solid var(--ink);outline-offset:1px}
+.gr{display:grid;grid-template-columns:minmax(0,1fr) 76px;gap:2px 12px;padding:8px 0;border-bottom:1px solid var(--line)}.gr .mute{grid-column:1/-1;font-size:16px;line-height:1.25}.gr .n{text-align:right}
+.chips .lab{flex:none;align-self:center;padding:0 4px}.big{font:600 29px/1 var(--mono)}.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.facts div{border-left:0;display:grid;gap:4px}
+.rg{display:grid;grid-template-columns:minmax(80px,1.1fr) repeat(4,minmax(0,1fr));gap:5px;align-items:center}.rg>b{text-align:center;color:var(--mute);font-size:15px}.rs{white-space:nowrap;letter-spacing:-.01em;background:none;border:0;padding:0;min-height:44px;text-align:left;font-weight:700}.rd{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}#rChips button{padding-right:28px}.rc{display:grid;gap:2px;text-align:center;padding:8px 2px;border-radius:9px;border:1px solid #0000;background:color-mix(in srgb,var(--k) var(--a),#10142a)}.rc.on{border-color:var(--amber)}.rc b{white-space:nowrap;font-size:15px;letter-spacing:-.03em}.rc small,.rl small{display:block;color:var(--mute);font-size:13px;line-height:1.15}
+.ro{padding:9px 0;border-bottom:1px solid var(--line);cursor:pointer}.rl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;grid-column:2/-1;margin-top:5px}.rl b{font-size:14px;letter-spacing:-.04em}.tw{overflow-x:auto}table{border-collapse:collapse;width:100%}td,th{padding:7px 8px 7px 0;text-align:right;border-bottom:1px solid var(--line);font-size:15px}td:first-child,th:first-child{text-align:left}th{color:var(--mute);font-weight:500}
+#toast{position:fixed;z-index:9;left:50%;bottom:18px;transform:translateX(-50%);width:min(430px,calc(100vw - 28px));background:#070914f2;border:1px solid var(--amber);border-radius:14px;padding:12px 16px;box-shadow:0 0 40px #ffab4a44;cursor:pointer}[hidden]{display:none!important}
+dialog{color:inherit;background:#0b0e1c;border:1px solid var(--violet);border-radius:18px;padding:18px;width:min(620px,calc(100vw - 20px));max-height:88vh;overflow:auto}dialog::backdrop{background:#03040ad9}#db{display:grid;gap:14px;margin-top:12px}
+.mini{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:12px}.mini b{display:block;font:600 19px var(--mono)}
+.go{background:linear-gradient(100deg,#2b7de0,#8a55f0);border:0;font-weight:700;color:#fff}ul,ol{margin:0;padding-left:20px;display:grid;gap:6px}
+@media(max-width:1000px){.top,.two{grid-template-columns:minmax(0,1fr)}.top>.col{display:contents}#say,#join{order:0}#ring{order:1}#pChart{order:2}#pFeed{order:3}#pOpen{order:4}#chart{height:300px}.facts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.node{width:66px;font-size:14px}.node span{width:46px;height:46px}.node{transform:translate(-50%,-23px)}header p{font-size:16px}h1{font-size:19px}#st i{margin-right:6px}header{gap:10px}.pot{font-size:21px}#pct{font-size:15px}#n-momentum em{transform:translateX(9px)}}
+@media(prefers-reduced-motion:no-preference){.new{animation:nw 5s ease-out}@keyframes nw{0%,30%{background:#ffab4a33}}.say p:after{animation:bl 1s steps(2) infinite}@keyframes bl{50%{opacity:.1}}#toast{animation:ri .4s}@keyframes ri{from{transform:translate(-50%,40px);opacity:0}}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><div><h1>Live trading team</h1><p id="st" class="mute"><i></i><span>Loading your saved pots</span></p><p id="run" class="mute"></p></div><div style="flex:none"><div class="pot" id="pot">£–</div><p id="pct" class="n mute">Loading</p></div></header>
+<div class="tabs" role="tablist" aria-label="View"><button role="tab" id="tT" aria-selected="true" aria-controls="vT"><b>Team</b><span class="n" id="tTv">…</span></button><button role="tab" id="tS" aria-selected="false" aria-controls="vS"><b>Solo</b><span class="n" id="tSv">…</span></button><button role="tab" id="tR" aria-selected="false" aria-controls="vR"><b>Rush</b><span class="n" id="tRv">…</span></button></div>
+<div class="panel" id="back" hidden></div>
+<div id="vT" class="view" role="tabpanel" aria-labelledby="tT">
+<div class="top">
+  <div class="col">
+    <div class="say" id="say" aria-live="off"><span class="ic"></span><div><b></b><small></small></div><p></p></div>
+    <div class="panel" id="join" hidden></div>
+    <div class="ring" id="ring"><canvas id="beams" aria-hidden="true"></canvas><canvas id="orb" aria-hidden="true"></canvas><div class="core"><b id="phase">Waking up</b><span class="n" id="clock"></span></div></div>
+    <div class="panel" id="pOpen"><div class="hd"><h2>Open now</h2><span class="n" id="os"></span></div><div id="open"></div><button id="omore" hidden>Show all</button></div>
+  </div>
+  <div class="col">
+    <div class="panel" id="pChart"><div class="hd"><h2 id="ct">Bitcoin</h2><span class="big" id="cp">–</span></div><div class="chips" id="chips"></div><div id="chart"></div><div class="hd lab"><span id="cn">Real 5-minute candles, updating live</span><button id="follow" aria-pressed="true">Following trades</button></div></div>
+    <div class="panel" id="pFeed"><div class="hd"><h2>Trades as they happen</h2><span class="lab" id="fs"></span></div><div id="feed"><p class="lab">Trades appear here as soon as prices connect.</p></div><button id="more" hidden>Show more</button></div>
+  </div>
+</div>
+<div class="panel" id="pBlk"></div>
+<div class="two">
+  <div class="panel"><div class="hd"><h2>Leaderboard</h2><span class="lab">return since joining</span></div><div id="board"></div><button id="bmore">Show everyone</button></div>
+  <div class="panel"><h2>Traders against luck</h2><p class="lab" id="rn"></p><div id="race" style="height:210px"></div><div class="hd lab"><span><b class="up">Traders</b></span><span><b style="color:var(--mute)">Coin flippers</b></span><span><b class="buy">Bitcoin</b></span></div><h3>Survival of the fittest</h3><div id="evo"></div></div>
+</div>
+<div class="panel" id="truth"></div>
+</div>
+<div id="vS" class="view" role="tabpanel" aria-labelledby="tS" hidden>
+  <div class="top"><div class="col">
+    <div class="panel solo"><div class="hd"><h2>Solo's pot</h2><span class="lab" id="sSince"></span></div><div class="huge n" id="sPot">£10,000.00</div><p id="sPct" class="n"></p><div id="sChart" style="height:230px"></div><div class="mini" id="sNum"></div></div>
+    <div class="panel"><div class="hd"><h2>Holding now</h2><span class="n" id="sSum"></span></div><div id="sHold"></div></div>
+  </div><div class="col">
+    <div class="panel"><h2>Solo's diary</h2><p class="lab">Every buy, top-up, trim and sale, newest first.</p><div id="sDiary"></div><button id="sMore" hidden>Show more</button></div>
+  </div></div>
+  <div class="panel" id="sBlk"></div>
+  <div class="two"><div class="panel"><h2>What it is learning</h2><p class="lab" id="sLearn"></p><div id="sRules"></div></div><div class="panel"><h2>Lessons so far</h2><div id="sNotes"></div><h3>Paper trades by market</h3><div id="sMk"></div></div></div>
+  <div class="panel" id="sTruth"></div>
+</div>
+<div id="vR" class="view" role="tabpanel" aria-labelledby="tR" hidden>
+  <div class="top"><div class="col">
+    <div class="panel solo"><div class="hd"><h2>Fast meme coin traders</h2></div><p>Same trades, four sizes of bet. 25x means a £10,000 pot betting £250,000.</p><p class="buy" id="rNote">Getting 1-minute prices</p><div class="rg" id="rGrid"></div><p class="lab">Made or lost since they started. Tap a name for its record.</p></div>
+    <div class="panel"><div class="hd"><h2>Bets on now</h2><span class="n" id="rOs"></span></div><div id="rOpen"></div></div>
+  </div><div class="col">
+    <div class="panel"><div class="hd"><h2 id="rCt">Dogecoin</h2><span class="big" id="rCp">–</span></div><div class="chips" id="rChips"></div><div id="rChart" style="height:300px"></div><p class="lab">Live 1-minute candles. <span id="rCn"></span></p></div>
+    <div class="panel"><div class="hd"><h2>Trades as they happen</h2><span class="lab" id="rFs"></span></div><div id="rFeed"></div><button id="rMore" hidden>Show more</button></div>
+  </div></div>
+  <div class="panel" id="rBlk"></div>
+  <div class="panel" id="rTruth"></div>
+</div>
+</div>
+<div id="toast" role="status" hidden></div>
+<dialog id="dlg" aria-label="Details"><div class="hd"><h2 id="dn"></h2><button id="dx">Close</button></div><div id="db"></div></dialog>
+<script src="charts.js"></script><script src="engine.js"></script><script src="seeds.js"></script><script src="solo.js"></script><script src="notebook.js"></script><script src="feed.js"></script><script src="rush.js"></script><script src="rushview.js"></script>
+<script>{
+const $=i=>document.getElementById(i),E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),{COINS,BAR,R}=TE,CALM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const FULL=TE.MARKETS.map(m=>m.name),{HOUR,BLOCK}=TE;
+const gbp=(v,d=0)=>(v<0?'−':'')+'£'+Math.abs(v).toLocaleString('en-GB',{minimumFractionDigits:d,maximumFractionDigits:d}),sg=(v,d=2)=>{const n=Math.abs(v*100).toFixed(d);return(+n?v>0?'+':'−':'')+n+'%'},sp=v=>(v>0?'+':'')+gbp(v,2),cl=v=>v>0?'up':v<0?'dn':'';
+const px=v=>v==null?'–':v>=1e3?v.toLocaleString('en-GB',{maximumFractionDigits:0}):v>=10?v.toFixed(2):v.toFixed(v>=1?3:4),hm=t=>new Date(t).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}),dt=t=>new Date(t).toLocaleDateString('en-GB',{day:'numeric',month:'short'});
+const ago=ms=>{const m=Math.round(ms/6e4);return m<60?m+' min':m<2880?(m/60).toFixed(m<600?1:0)+' hours':Math.round(m/1440)+' days'};
+
+/* ---- the sixteen agents ---- */
+const B='#4cc3ff',O='#ff9b57',V='#b48cff',G='#33e6c7';
+const NODES=[['lead','Lead',G,'M5 21V4h13l-3 4 3 4H5','Fixed code','Sums up every run: what is open, who leads, and whether the traders are beating luck.'],
+['prices','Prices',B,'M5 20v-6M10 20V8M15 20v-9M20 20V4','Fixed code','Pulls real prices for 24 markets every few seconds: 8 coins, 6 meme coins and 10 stocks, and the closed candle every five minutes.'],
+['checker','Checker',B,'M4 8h15l-4-4M20 16H5l4 4','Fixed code','Compares two readings of every price. A market that is stale or disagrees cannot be bought.'],
+['scanner','Scanner',B,'M10 17a7 7 0 1 0 0-14 7 7 0 0 0 0 14M15 15l6 6','Fixed code','Labels each market: rising, falling, quiet or ranging.'],
+['trend','Trend',V,'M3 17l6-6 4 4 8-9M15 6h6v6','Trader team','Rides moves that are already under way.'],
+['breakout','Breakout',V,'M4 14h9M4 20h16M13 14V4m-4 4 4-4 4 4','Trader team','Buys fresh highs and shorts fresh lows.'],
+['dip','Dips',V,'M3 6l5 9 4-4 3 6M21 9l-6 8-1-6','Trader team','Buys sharp drops inside an uptrend and sells the bounce.'],
+['momentum','Momentum',V,'M13 3 5 14h6l-1 7 8-11h-6z','Trader team','Joins unusually strong moves.'],
+['squeeze','Squeeze',V,'M4 12h5M15 12h5M9 7v10M15 7v10','Trader team','Waits for a market to go quiet, then follows the burst.'],
+['rotate','Rotator',V,'M20 11a8 8 0 0 0-14-4L4 9M4 4v5h5M4 13a8 8 0 0 0 14 4l2-2M20 20v-5h-5','Trader team','Holds only the strongest markets and swaps as the order changes.'],
+['coin','Coin flip',V,'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M12 8v8M9.5 10h4a1.5 1.5 0 0 1 0 3h-3a1.5 1.5 0 0 0 0 3h4','Pure luck','Trades at random. If the others cannot beat this team, they have no skill.'],
+['costs','Costs',B,'M12 3v18M16.5 7.5C16 6 14 5.5 12 5.5c-2.500 0-4.500 1-4.500 3.200 0 4.300 9 2.300 9 6.600 0 2.200-2 3.200-4.500 3.200-2.200 0-4-.7-4.700-2.500','Fixed code','Charges every fill a 0.10% fee plus 0.02% to 0.12% for slippage.'],
+['risk','Risk wall',B,'M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z','Fixed code','Refuses trades that break the limits: 0.5% of the pot at risk, three open trades, and nothing new after losing 2% in a day.'],
+['stops','Stops',B,'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M12 7v5l3 2','Fixed code','Watches every open trade between runs and closes it the moment its stop is touched.'],
+['darwin','Darwin',O,'M7 3c0 6 10 6 10 12v6M17 3c0 6-10 6-10 12v6M8.500 7h7M8.500 17h7','Fixed code','Removes any trader that falls 10% below its best, clones winners with a small twist, and pays the best trader of the day £250.'],
+['scout','Scout',O,'M12 3l1.800 5.200L19 10l-5.200 1.800L12 17l-1.800-5.200L5 10l5.200-1.800zM19 16v5M16.500 18.500h5','Claude','Asks Claude to invent a new trader from what the market is doing now.']];
+const ND=new Map(NODES.map(n=>[n[0],n])),COL=t=>ND.get(t)?.[2]||B,TCOL={trend:'#4c9dff',breakout:'#ff7f50',dip:'#33c78f',momentum:'#ffd24c',squeeze:'#ff74b8',rotate:'#4fd8e8',coin:'#a3a9cb',scout:'#ff9b57'};
+const ic=p=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${p}"/></svg>`;
+let S=null,W=null,H=null,feed=null,form=[],tick=[],prevTick=[],bad=new Set(),sel=0,manual=0,store=null,known=null,busy=false,openedAt=Date.now(),fdN=8,opN=6,bdN=10,lastTick=0,lastSay={},err=null,liveFrom=null;
+
+/* ---- layout of the ring ---- */
+const P=[],glow={},ring=$('ring');
+ring.insertAdjacentHTML('beforeend',NODES.map(([k,n,c,p])=>`<button class="node" id="n-${k}" data-node="${k}" style="--k:${c}"><span>${ic(p)}</span><em>${n}</em></button>`).join(''));
+function place(){const w=ring.clientWidth,h=ring.clientHeight,rx=Math.min(w/2-38,290),ry=h/2-46;NODES.forEach(([k],i)=>{const a=(i-.5)/NODES.length*2*Math.PI-Math.PI/2+Math.PI/16*0,x=w/2+rx*Math.cos(a),y=h/2-8+ry*Math.sin(a);P[i]=[x,y,a];const e=$('n-'+k);e.style.left=x+'px';e.style.top=y+'px'});const c=$('beams'),z=devicePixelRatio||1;c.width=w*z;c.height=h*z}
+
+/* ---- beams and orb ---- */
+const bx=$('beams').getContext('2d');let energy=.25,seenRing=true;
+new IntersectionObserver(e=>{seenRing=e[0].isIntersecting}).observe(ring);
+function beams(t){const c=$('beams'),z=devicePixelRatio||1,w=c.width/z,h=c.height/z,cx=w/2,cy=h/2,r=$('orb').clientWidth/2*.82;bx.setTransform(z,0,0,z,0,0);bx.clearRect(0,0,w,h);
+  bx.lineWidth=1;bx.strokeStyle='#2c3566';bx.beginPath();P.forEach(([x,y],i)=>i?bx.lineTo(x,y):bx.moveTo(x,y));bx.closePath();bx.stroke();
+  NODES.forEach(([k,,col],i)=>{const[x,y,a]=P[i],ex=cx+r*Math.cos(a+.22),ey=cy+r*Math.sin(a+.22),nx=-Math.sin(a),ny=Math.cos(a),mx=(x+ex)/2-nx*34,my=(y+ey)/2-ny*34,g=glow[k]||0;
+    bx.beginPath();bx.moveTo(x,y);bx.quadraticCurveTo(mx,my,ex,ey);bx.strokeStyle='#33407a';bx.globalAlpha=.55;bx.lineWidth=1;bx.stroke();
+    if(g>.02){bx.globalAlpha=g;bx.strokeStyle=col;bx.shadowColor=col;bx.shadowBlur=16;bx.lineWidth=1.5+3*g;bx.stroke();bx.fillStyle='#fff';for(let j=0;j<3;j++){const u=CALM?(j+1)/4:(t/1100+j/3)%1,v=1-u;bx.beginPath();bx.arc(v*v*x+2*v*u*mx+u*u*ex,v*v*y+2*v*u*my+u*u*ey,3.2,0,7);bx.fill()}bx.shadowBlur=0}bx.globalAlpha=1;
+    if(k!=speaking)glow[k]=g*.965});
+  bx.lineWidth=2;for(let j=0;j<2;j++){const o=(CALM?1:t/(j?5200:-7300))+j*2;bx.beginPath();bx.arc(cx,cy,r*1.2+j*13,o,o+1.5);bx.strokeStyle=j?'#d06bff':'#33c7e6';bx.globalAlpha=.55;bx.stroke()}bx.globalAlpha=1}
+const orb=(()=>{const c=$('orb'),g=c.getContext('webgl',{premultipliedAlpha:false,alpha:true});const vs='attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}',fs=`precision highp float;uniform vec2 r;uniform float t,e;
+float h(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+float n(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h(i),h(i+vec3(1,0,0)),f.x),mix(h(i+vec3(0,1,0)),h(i+vec3(1,1,0)),f.x),f.y),mix(mix(h(i+vec3(0,0,1)),h(i+vec3(1,0,1)),f.x),mix(h(i+vec3(0,1,1)),h(i+vec3(1,1,1)),f.x),f.y),f.z);}
+float b(vec3 p){float a=.5,s=0.;for(int i=0;i<5;i++){s+=a*n(p);p=p*2.03+1.7;a*=.5;}return s;}
+void main(){vec2 u=(gl_FragCoord.xy-.5*r)/(.5*r.y);float d=length(u),R=.8;vec3 c=vec3(0);float al=0.;float side=.5+.5*u.x;vec3 rim=mix(vec3(.25,.45,1.),mix(vec3(.75,.35,1.),vec3(.2,.95,1.),smoothstep(.2,-.6,u.y)),side);
+if(d<R){float z=sqrt(R*R-d*d);vec3 q=vec3(u,z)/R;float a=t*.12;q.xz=mat2(cos(a),-sin(a),sin(a),cos(a))*q.xz;vec3 w=q*2.1+vec3(b(q*2.4+t*.10),b(q*2.4+7.-t*.08),b(q*2.4+3.))*1.7;float f=b(w),v=pow(1.-abs(2.*f-1.),7.+5.*(1.-e)),v2=pow(1.-abs(2.*b(w*1.9+4.)-1.),11.);float fr=pow(1.-z/R,2.2);
+c=vec3(.015,.025,.10)+vec3(.10,.10,.42)*f+mix(vec3(.38,.42,1.),vec3(.35,.95,1.),side*.8)*v*(.75+.9*e)+vec3(.8,.65,1.)*v2*(.3+.7*e)+rim*fr*1.5;c+=vec3(.75,.7,1.)*pow(max(0.,dot(normalize(vec3(u,z)),normalize(vec3(-.5,.6,.8)))),22.)*.7;al=1.;}
+float gl=exp(-max(0.,d-R)*(13.-4.*e))*(d<R?0.:1.);c+=rim*gl;al=max(al,gl*.9);gl_FragColor=vec4(c,al*smoothstep(1.,.93,d));}`;
+  const fail=()=>{ring.classList.add('flat');return()=>{}};if(!g)return fail();const sh=(k,s)=>{const o=g.createShader(k);g.shaderSource(o,s);g.compileShader(o);return o},pr=g.createProgram();g.attachShader(pr,sh(g.VERTEX_SHADER,vs));g.attachShader(pr,sh(g.FRAGMENT_SHADER,fs));g.linkProgram(pr);if(!g.getProgramParameter(pr,g.LINK_STATUS))return fail();
+  g.useProgram(pr);g.bindBuffer(g.ARRAY_BUFFER,g.createBuffer());g.bufferData(g.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),g.STATIC_DRAW);const l=g.getAttribLocation(pr,'p');g.enableVertexAttribArray(l);g.vertexAttribPointer(l,2,g.FLOAT,false,0,0);const U=k=>g.getUniformLocation(pr,k),ur=U('r'),ut=U('t'),ue=U('e');g.enable(g.BLEND);g.blendFunc(g.SRC_ALPHA,g.ONE_MINUS_SRC_ALPHA);
+  return t=>{const s=Math.round(c.clientWidth*Math.min(1.5,devicePixelRatio||1));if(c.width!=s||c.height!=s){c.width=c.height=s}g.viewport(0,0,s,s);g.clearColor(0,0,0,0);g.clear(g.COLOR_BUFFER_BIT);g.uniform2f(ur,s,s);g.uniform1f(ut,CALM?20:t/1e3);g.uniform1f(ue,energy);g.drawArrays(g.TRIANGLES,0,3)}})();
+let lf=0;function frame(t){if(seenRing&&!document.hidden&&t-lf>(CALM?400:30)){lf=t;energy+=((speaking&&busyTalk?.85:.3)-energy)*.05;beams(t);orb(t)}requestAnimationFrame(frame)}
+
+/* ---- agents speaking, one at a time. Only true statements, made from the run that just happened ---- */
+let speaking=null,busyTalk=false,Qm=[],typing=null;
+function speak(who,msg,urgent){if(urgent)Qm.unshift([who,msg]);else Qm.push([who,msg]);if(Qm.length>26)Qm.splice(0,Qm.length-26);if(!typing)next()}
+function next(){const m=Qm.shift();if(!m){typing=null;busyTalk=false;if(speaking)$('n-'+speaking)?.classList.remove('hot');speaking=null;return}
+  const[k,msg]=m,n=ND.get(k)||ND.get('lead'),b=$('say'),p=b.querySelector('p');if(speaking)$('n-'+speaking)?.classList.remove('hot');speaking=n[0];glow[n[0]]=1;$('n-'+n[0]).classList.add('hot');b.style.setProperty('--k',n[2]);b.querySelector('.ic').innerHTML=ic(n[3]);b.querySelector('b').textContent=n[1];b.querySelector('small').textContent=n[4];b.classList.remove('done');
+  let i=0;const step=()=>{i=CALM||document.hidden?msg.length:Math.min(msg.length,i+2);p.textContent=msg.slice(0,i);if(i<msg.length)typing=setTimeout(step,24);else{b.classList.add('done');typing=setTimeout(next,Qm.length>8?900:Qm.length?1700:3200)}};step()}
+
+/* ---- price history ---- */
+function grid(all,u=BAR){const t1=Math.max(...all.map(l=>l.at(-1)[0])),t0=Math.min(...all.map(l=>l[0][0])),n=Math.round((t1-t0)/u)+1;
+  const b=all.map(l=>{const a=Array(n).fill(null);for(const k of l){const i=Math.round((k[0]-t0)/u);if(i>=0&&i<n&&k.slice(1).every(v=>v>0))a[i]=k.slice(1)}return a});return{t0,t1,b}}
+/* lay new candles over old ones; a proper candle always beats one split out of a longer candle */
+function lay(o,all,u=BAR){const g=grid(all,u);if(!o||o.t0+o.b[0].length*u<g.t0)return g;const t0=Math.min(o.t0,g.t0),t1=Math.max(g.t1,o.t0+(o.b[0].length-1)*u),n=Math.round((t1-t0)/u)+1,a=Math.round((o.t0-t0)/u),b=Math.round((g.t0-t0)/u);
+  return{t0,t1,b:g.b.map((q,s)=>Array.from({length:n},(_,i)=>{const x=o.b[s][i-a],v=q[i-b];return v&&!v[4]?v:x&&!x[4]?x:v||x||null}))}}
+/* the forming bar is kept apart from the closed ones */
+function merge(all){const g=lay(H,all),cur=Math.floor(Date.now()/BAR)*BAR,n=Math.round((Math.min(g.t1,cur)-g.t0)/BAR);form=g.b.map(r=>r[n]?[...r[n]]:null);formT=g.t0+n*BAR;const cut=Math.max(0,n-1200);H=new TE.Hist(g.t0+cut*BAR,g.b.map(r=>r.slice(cut,n)))}
+let formT=0;
+async function pull(tf,since){const out=Array(COINS.length);let j=0;await Promise.all([0,1,2,3,4,5].map(async()=>{while(j<COINS.length){const s=j++;try{out[s]=await feed.bars(s,tf,since)}catch(e){if(e?.retryable){await new Promise(r=>setTimeout(r,800+Math.random()*1200));out[s]=await feed.bars(s,tf,since)}else throw e}}}));return out}
+const firstOf=all=>Math.max(...all.map(l=>l[0][0]));
+/* away for longer than the 5-minute candles reach: play that stretch on 15-minute candles, or hourly ones, by the same rules */
+async function bridge(five){if(!S||S.last+BAR>=firstOf(five))return 0;const from=S.last+BAR;let step=3,rows=await pull('15m',from),u=3*BAR;
+  if(firstOf(rows)>from+u){step=12;u=12*BAR;rows=await pull('1h',from);if(firstOf(rows)>from+u){const old=await pull('4h',from);rows=rows.map((l,s)=>TE.split(old[s],4,u).filter(r=>r[0]<l[0][0]).concat(l))}}
+  const g=lay(H&&TE.coarse(H,step),rows,u),C=new TE.Hist(g.t0,g.b,step),end=Math.floor(Date.now()/u)*u;let n=0;
+  for(let i=Math.max(0,Math.ceil((from-g.t0)/u));i<C.n&&g.t0+(i+1)*u<=end;i++){TE.run(S,C,i);if(++n%40==0)await new Promise(f=>setTimeout(f))}
+  const f0=firstOf(five);merge(five.map((l,s)=>TE.split(rows[s].filter(r=>r[0]<f0).map(r=>r.slice(0,5)),step).filter(r=>r[0]<f0).concat(l)));return n*step}
+
+/* ---- Solo: hourly bars, one pot ---- */
+let L=null,X=null,HS=null,soloKnown=null;
+function hoursFromFive(){const a=Math.ceil(H.t0/HOUR)*HOUR,rows=COINS.map(()=>[]);for(let t=a;t+HOUR<=H.t0+H.n*BAR;t+=HOUR){const i=H.idx(t);for(let s=0;s<COINS.length;s++){const c=H.b[s].slice(i,i+12);if(c.some(x=>!x||x[4]))continue;rows[s].push([t,c[0][0],Math.max(...c.map(x=>x[1])),Math.min(...c.map(x=>x[2])),c[11][3]])}}return rows}
+async function hours(){const want=Math.floor(Date.now()/HOUR)*HOUR,cut=()=>{const n=Math.min(HS.b[0].length,Math.round((want-HS.t0)/HOUR)),k=Math.max(0,n-900);HS=new TE.Hist(HS.t0+k*HOUR,HS.b.map(r=>r.slice(k,n)),1,HOUR)},end=()=>HS?HS.t0+HS.b[0].length*HOUR:0,full=()=>HS&&HS.b.every(r=>r.slice(-Math.max(1,Math.round((end()-old)/HOUR))).every(Boolean)),old=end();
+  const five=hoursFromFive();if(five.every(l=>l.length)&&HS&&firstOf(five)<=end()){HS=lay(HS,five,HOUR);cut();if(end()>=want&&full())return}
+  const gap=!HS||end()<want-49*HOUR,since=HS?end()-HOUR:Date.now()-420*HOUR;let rows=await pull('1h',since);if(gap&&firstOf(rows)>since+HOUR){const old=await pull('4h',since);rows=rows.map((l,s)=>TE.split(old[s],4,HOUR).map(r=>r.slice(0,5)).filter(r=>r[0]<l[0][0]).concat(l))}HS=lay(HS,rows,HOUR);cut()}
+async function soloRun(){await hours();const last=HS.n-1;
+  if(!L){L=SOLO.from(HS.t0+TE.WARM*HOUR,NOTEBOOK);for(let i=TE.WARM;i<HS.n;i++)SOLO.run(L,HS,i);L=SOLO.begin(L,HS,last,Date.now(),s=>form[s]?.[3]);L.feed=feed.name;soloKnown=new Set();peek();return 1}
+  let i=Math.max(TE.WARM,HS.idx(L.last)+1),n=0;for(;i<=last;i++){SOLO.run(L,HS,i);if(++n%40==0)await new Promise(f=>setTimeout(f))}peek();return n}
+/* Solo's orders are decided at the hour's close and filled at the next opening price, which is this hour's first 5-minute open */
+function peek(){if(!L||!H)return;const t=L.last+HOUR,i=H.idx(t);X=SOLO.peek(L,t,s=>formT==t?form[s]?.[0]:H.bar(s,i)?.[0]);X.eq=SOLO.value(X,now);X.nav=X.eq/1e4;
+  const k=new Set(X.diary.slice(0,30).map(dk));if(soloKnown){const f=X.diary.slice(0,30).filter(d=>!soloKnown.has(dk(d))).reverse();for(const d of f.slice(-3))speak('lead','Solo '+did(d)+'.',1);if(f.length)toast('Solo '+did(f.at(-1))+'.'+(f.length>1?` And ${f.length-1} more just now.`:''),'solo')}soloKnown=k}
+const dk=d=>[d.t,d.s,d.k].join('|'),did=d=>({open:d.d>0?'bought':'shorted',add:'added',trim:'trimmed',close:'closed'})[d.k]+' '+({open:`${gbp(d.amt)} of ${FULL[d.s]}`,add:`${gbp(d.amt)} to its ${FULL[d.s]} ${d.d>0?'holding':'short'}`,trim:`its ${FULL[d.s]} ${d.d>0?'holding':'short'} by ${gbp(d.amt)}`,close:`its ${FULL[d.s]} ${d.d>0?'holding':'short'}`+(d.v!=null?` for ${sp(d.v)}`:'')})[d.k];
+const toast=(m,id)=>{const t=$('toast');t.textContent=m;t.dataset.id=id;t.hidden=false;clearTimeout(t.h);t.h=setTimeout(()=>t.hidden=true,6500)};
+
+/* ---- the live view: the last closed bar plus the bar being formed ---- */
+function live(){if(!S||!H)return;W=structuredClone(S);const bar=s=>form[s];TE.trade(W,formT,bar);const p=s=>form[s]?form[s][3]:H.col(s,3)[H.n-1];TE.mark(W,p);peek();
+  const keys=new Set(W.log.map(kk));if(known){const f=W.log.filter(e=>!known.has(kk(e))&&(e.k=='entry'||e.k=='exit'));if(f.length)news(f)}known=keys}
+const kk=e=>[e.k,e.id,e.s,e.t].join('|');
+let fresh=new Set();
+function news(f){fresh=new Set(f.map(kk));for(const e of f.slice(-5).reverse())speak(e.who,e.msg,1);const e=f.at(-1);if(!manual||Date.now()-manual>9e4)choose(e.s);toast(e.msg+(f.length>1?` And ${f.length-1} more just now.`:''),e.id);draw()}
+
+/* ---- a run: every five minutes, when the candle closes ---- */
+async function catchUp(first){const last=H.n-1;let i=H.idx(S.last)+1;if(i>last)return null;let r=null,played=0,thin=0;
+  if(i<TE.WARM){const from=Math.max(0,i);for(let j=from;j<Math.min(TE.WARM,last+1);j++){const t=H.t0+j*BAR;TE.trade(S,t,s=>H.bar(s,j));TE.mark(S,s=>H.col(s,3)[j]);S.last=t}i=TE.WARM}
+  for(;i<=last;i++){const q=TE.run(S,H,i,{bad:i==last?bad:null});if(q)r=q;else thin++;played++;if(played%60==0)await new Promise(f=>setTimeout(f))}return{...r,played,thin,ok:!!r}}
+function report(r){const n=S.ag.reduce((a,b)=>a+b.pos.length,0),i=H.n-1,rg=COINS.map((_,s)=>TE.regime(H,s,i)),by=k=>rg.map((x,s)=>x==k?FULL[s]:0).filter(Boolean),li=l=>l.length>3?l.slice(0,3).join(', ')+` and ${l.length-3} more`:l.length>1?l.slice(0,-1).join(', ')+' and '+l.at(-1):l[0];
+  const mv=COINS.map((_,s)=>H.f('ret',s,12)[i]).map((v,s)=>[v,s]).filter(x=>!isNaN(x[0])).sort((a,b)=>Math.abs(b[0])-Math.abs(a[0]))[0];
+  speak('prices',`Candle closed at ${hm(S.last+BAR)}. Biggest mover this hour is ${FULL[mv[1]]}, ${sg(mv[0])}.`);speak('checker',bad.size?`${li([...bad].map(s=>FULL[s]))} failed the price check. No buying there this run.`:`All ${COINS.length} prices agree with their candles.`);
+  const a=['rising','falling','quiet'].filter(k=>by(k).length).map(k=>`${k[0].toUpperCase()+k.slice(1)}: ${li(by(k))}`);speak('scanner',a.length?a.join('. ')+'.':'No clear direction anywhere. Every market is ranging.');
+  const ord=S.ag.flatMap(x=>x.ord.map(o=>[x,o]));for(const k of ['trend','breakout','dip','momentum','squeeze','rotate','coin']){const m=ord.filter(([x])=>x.g.fam==k);if(m.length){const[x,o]=m[0];speak(k,`${x.name} is ${o.d?o.d>0?'buying':'shorting':'closing'} ${FULL[o.s]}: ${o.why.replace(/^./,c=>c.toLowerCase())}.${m.length>1?` ${m.length-1} more order${m.length>2?'s':''} too.`:''}`)}}
+  if(!ord.length)speak(NODES[4+S.runs%6][0],`Checked ${r.seen} setups across the teams. Nothing fits the rules, so nobody trades.`);
+  if(r.said?.wall)speak('risk',r.said.wall);if(ord.some(([,o])=>o.d)){const am=ord.filter(([,o])=>o.d).length;speak('costs',`${am>1?am+' new trades, each':'One new trade,'} charged 0.10% plus slippage to get in and the same again to get out.`)}
+  const F=TE.perf(W||S,now,0),C=TE.perf(W||S,now,1);speak('lead',`${n} trades open. The average trader is ${sg(F-1)}, the coin flippers ${sg(C-1)}. ${F>C?'Ahead of luck for now.':'Luck is winning so far.'}`)}
+async function roll(){if(busy)return;busy=true;const want=Math.floor(Date.now()/BAR)*BAR;$('phase').textContent='Gathering';
+  try{for(let k=0;k<6;k++){const five=await pull('5m',H.t0+H.n*BAR);await bridge(five);merge(five);if(H.t0+H.n*BAR>=want)break;await new Promise(r=>setTimeout(r,2500))}
+    check();$('phase').textContent='Deciding';const r=await catchUp();let h=0;if(!L||want-L.last>=2*HOUR)h=await soloRun();if(r){live();if(r.ok)report(r);if(h)soloSays()}save();ok()}catch(e){trouble(e)}busy=false;draw()}
+function check(){bad=new Set();COINS.forEach((_,s)=>{const c=H.col(s,3)[H.n-1],a=H.f('atr',s,48)[H.n-1];if(!H.bar(s,H.n-1)||tick[s]&&Math.abs(tick[s]/c-1)>Math.max(.012,6*a/c))bad.add(s)})}
+
+/* the market on screen and anything with money in it come first; the rest take turns */
+let turn=0;function round(){const n=feed.batch;if(n>=COINS.length)return COINS.map((_,s)=>s);const c=COINS.map(()=>0);for(const a of W.ag)for(const p of a.pos)c[p.s]++;for(const p of X?.hold||[])c[p.s]+=2;const top=c.map((v,s)=>[v,s]).filter(x=>x[0]&&x[1]!=sel).sort((a,b)=>b[0]-a[0]).slice(0,n-5).map(x=>x[1]),l=new Set([sel,...top]);while(l.size<n)l.add(turn++%COINS.length);return[...l]}
+function soloSays(){const h=X?.hold.length||0;speak('lead',`Solo looked at the hour. It holds ${h?h+(h>1?' markets':' market'):'nothing'} and its pot is ${gbp(X.eq,2)}.`)}
+
+/* ---- between runs: live prices every few seconds, stops watched ---- */
+let beats=0;
+async function beat(){if(!busy&&S&&H){try{const now=Date.now(),cur=Math.floor(now/BAR)*BAR;if(cur>S.last+BAR&&now-cur>1500)await roll();
+    else{const list=round(),got=await feed.ticks(list),q=[];list.forEach((s,i)=>q[s]=got[i]);if(Math.floor(Date.now()/BAR)*BAR==formT){q.forEach((v,s)=>{if(v)tick[s]=v});lastTick=Date.now();q.forEach((v,s)=>{if(!v)return;const f=form[s];if(!f)form[s]=[v,v,v,v];else{f[1]=Math.max(f[1],v);f[2]=Math.min(f[2],v);f[3]=v}});glow.prices=Math.max(glow.prices||0,.75);live()}
+      ok();beats++;if(beats%30==0)try{merge(await pull('5m',formT-2*BAR));tick.forEach((v,s)=>{if(v&&form[s]){form[s][3]=v;form[s][1]=Math.max(form[s][1],v);form[s][2]=Math.min(form[s][2],v)}});live()}catch{}
+      if(!Qm.length&&!typing&&beats%3==0)idle();draw(1)}}catch(e){trouble(e)}}
+  setTimeout(beat,document.hidden||view=='rush'?15000:feed.beat)}
+let idN=0;function idle(){const ps=W.ag.flatMap(a=>a.pos.map(p=>[a,p])),t=idN++%5;
+  if(t==0){const l=tick.map((v,s)=>[v&&form[s]?v/form[s][0]-1:0,s]).sort((a,b)=>Math.abs(b[0])-Math.abs(a[0]))[0];speak('prices',`${FULL[l[1]]} is ${px(tick[l[1]])} dollars, ${sg(l[0])} since ${hm(formT)}.`)}
+  if(t==1&&ps.length){const[a,p]=ps.map(x=>[...x,gap(x[1])]).sort((x,y)=>x[2]-y[2])[0];speak('stops',`Watching ${ps.length} stops. ${a.name} on ${FULL[p.s]} is closest, ${(gap(p)*100).toFixed(2)}% away.`)}
+  if(t==2){const a=[...W.ag].filter(a=>a.team!='coin').sort((x,y)=>y.nav-x.nav)[0];speak('lead',`${a.name} leads at ${sg(a.nav-1)} from ${a.n} closed trade${a.n==1?'':'s'}.`)}
+  if(t==3&&ps.length){const[a,p]=ps.sort((x,y)=>pl(y[1])-pl(x[1]))[0];speak(a.team,`${a.name} is ${pl(p)>=0?'up':'down'} ${gbp(Math.abs(pl(p)),2)} on ${FULL[p.s]}.`)}
+  if(t==4){const w=[...W.ag].filter(a=>a.team!='coin').sort((x,y)=>x.nav/x.peak-y.nav/y.peak)[0];speak('darwin',`${w.name} is closest to elimination: ${((1-w.nav/w.peak)*100).toFixed(1)}% below its best. The limit is 10%.`)}}
+const now=s=>form[s]?.[3]??H?.col(s,3)[H.n-1],pl=p=>p.q*(now(p.s)-p.px)-p.fee,gap=p=>Math.max(0,Math.sign(p.q)*(now(p.s)-p.stop)/now(p.s));
+function ok(){err=null;$('join').hidden=true;$('st').className='on'}
+
+/* ---- memory: this artifact's own store, or this browser outside Claude ---- */
+const pack=s=>{const c=JSON.stringify(s);if(c.length<175000)return c;const d=structuredClone(s);d.log=d.log.slice(-60);d.tape=d.tape.slice(0,80);d.curve=d.curve.filter((_,i)=>i%2==0||i>d.curve.length-200);return JSON.stringify(d)},newer=(a,b)=>!b||a.last>b.last||a.last==b.last&&(a.ed||0)>(b.ed||0);
+/* the contest that began first is the real one; within one contest, the state that has run furthest */
+const better=(a,b)=>!b||(a.start!=b.start?a.start<b.start:newer(a,b)),wait=(p,ms)=>Promise.race([p,new Promise((_,r)=>setTimeout(r,ms,Error('slow')))]);
+/* four things are kept: the contest, Solo, and the candles behind each. Each is saved to this artifact's store (or only this
+   browser outside Claude), and nothing is written there until a read has said for certain what is already in it */
+const V2='team-live-',box={};let vault,watching=false,savedAt=0;
+const mine=k=>{try{return JSON.parse(localStorage.getItem(V2+feed.name+k)||'null')}catch{return null}};
+/* waits for a certain answer from the store. Slow or offline is an error, never "nothing saved": starting afresh by mistake would look like a reset */
+const sure=d=>new Promise((yes,no)=>{let done=false,off,old=null;const end=(f,v)=>{if(done)return;done=true;clearTimeout(late);clearTimeout(soon);off?.();f(v)},see=q=>{if(!q.metadata?.fromCache)end(yes,q);else if(q.exists)old=q},soon=setTimeout(()=>old&&end(yes,old),7000),late=setTimeout(()=>old?end(yes,old):end(no,{code:'store'}),25000);
+  try{off=d.onSnapshot(see,()=>{});if(done)off?.()}catch{}(async()=>{while(!done){try{see(await d.get())}catch{}await new Promise(r=>setTimeout(r,1500))}})()});
+async function recall(k,pick){let l=mine(k);if(!window.claude?.use)return l;if(!vault){vault=await wait(window.claude.use('db'),30000).catch(()=>null);if(!vault)throw{code:'store'}}const d=vault.doc('live/'+k),q=await sure(d);box[k]=d;if(q.exists){const o=JSON.parse(q.data().s);if(o.feed==feed.name&&pick(o,l))l=o}return l}
+function watch(){if(!vault||watching)return;watching=true;const d=vault.doc('live/contest');d.onSnapshot(q=>{try{if(q.metadata?.hasPendingWrites||busy||!S)return;if(!q.exists){if(!q.metadata?.fromCache)box.contest=d;return}
+  const o=JSON.parse(q.data().s);if(o.feed!=feed.name)return;if(o.start!=S.start){if(better(o,S)){S=null;L=null;start()}else box.contest=d;return}
+  box.contest=d;if(newer(o,S)&&o.last<=S.last){S=o;live();draw()}}catch{}},()=>{delete box.contest;watching=false})}
+const longer=(a,b)=>!b||a.end>b.end,bars=(h,u,n)=>{const k=Math.max(0,h.n-n);return JSON.stringify({feed:feed.name,end:h.t0+h.n*u,t0:h.t0+k*u,b:h.b.map(r=>r.slice(k))})},was={};
+async function put(k,c){if(was[k]==c)return true;try{localStorage.setItem(V2+feed.name+k,c)}catch{}if(!window.claude?.use){was[k]=c;return true}if(!box[k])return false;for(let n=0;n<3;n++)try{await box[k].set({s:c,at:Date.now()});was[k]=c;return true}catch(e){await new Promise(r=>setTimeout(r,1500))}return false}
+/* the pots go first and all four together, so closing the page straight away still leaves them saved */
+let saving=false,again=false;async function save(){if(!S||!H)return;if(saving){again=true;return}saving=true;const at=L?.last,j=[['contest',pack(S)]];if(L&&HS&&was.soloAt!=at)j.push(['solo',JSON.stringify(L)],['hours',bars(HS,HOUR,170)]);j.push(['candles',bars(H,BAR,168)]);
+  const r=await Promise.all(j.map(([k,c])=>put(k,c)));if(j.length>2&&r[1]&&r[2])was.soloAt=at;if(r.every(Boolean))savedAt=Date.now();else setTimeout(save,15000);saving=false;if(again){again=false;save()}}
+
+/* ---- drawing ---- */
+let look,ch,cs,rc,rs=[],drawn='',lines=[];const off=-new Date().getTimezoneOffset()*60;
+function charts(){if(!window.LightweightCharts){$('chart').innerHTML='<p class="lab">The chart could not load.</p>';return}
+  look={layout:{background:{color:'#0000'},textColor:'#a3a9cb',fontFamily:'IBM Plex Mono',fontSize:12},grid:{vertLines:{color:'#151a33'},horzLines:{color:'#151a33'}},rightPriceScale:{borderColor:'#262b4a'},timeScale:{borderColor:'#262b4a',timeVisible:true,rightOffset:5,barSpacing:7},autoSize:true,crosshair:{mode:0}};const base=look;
+  ch=LightweightCharts.createChart($('chart'),{...base,handleScroll:{vertTouchDrag:false}});cs=ch.addCandlestickSeries({upColor:'#33e6c7',downColor:'#ff6d88',wickUpColor:'#33e6c7',wickDownColor:'#ff6d88',borderVisible:false});
+  rc=LightweightCharts.createChart($('race'),{...base,handleScroll:false,handleScale:false,timeScale:{...base.timeScale,rightOffset:0},localization:{priceFormatter:v=>sg(v-1)}});rs=[['#ffab4a',1],['#a3a9cb',2],['#33e6c7',3]].map(([color,lineWidth])=>rc.addLineSeries({color,lineWidth,priceLineVisible:false,priceFormat:{type:'price',precision:5,minMove:.00001}}))}
+const ct=t=>t/1e3+off;
+function choose(s){sel=s;drawn='';draw();const r=$('chips'),b=r.querySelector(`[data-c="${s}"]`);if(b)r.scrollTo({left:b.offsetLeft-r.offsetLeft-r.clientWidth/2+b.clientWidth/2,behavior:CALM?'auto':'smooth'})}
+function chart(){if(!cs||!H)return;const p=now(sel),prec=p>=1000?0:p>=10?2:p>=1?3:4,id=sel+'|'+H.t0+'|'+H.n;$('ct').textContent=FULL[sel];$('cp').textContent=px(p);$('cp').className='big '+cl(p-(form[sel]?.[0]??p));
+  if(id!=drawn){const keep=drawn.split('|')[0]==sel;drawn=id;cs.applyOptions({priceFormat:{type:'price',precision:prec,minMove:10**-prec}});const d=[];H.b[sel].forEach((b,i)=>b&&d.push({time:ct(H.t0+i*BAR),open:b[0],high:b[1],low:b[2],close:b[3]}));cs.setData(d);if(!keep){const w=$('chart').clientWidth<500?70:130;ch.timeScale().setVisibleLogicalRange({from:d.length-w,to:d.length+5})}}
+  const f=form[sel];if(f)cs.update({time:ct(formT),open:f[0],high:f[1],low:f[2],close:f[3]});
+  const m=[],lo=H.t0,snap=t=>ct(Math.floor(t/BAR)*BAR);for(const a of W.ag)for(const o of a.pos)if(o.s==sel&&o.t>=lo)m.push({time:snap(o.t),position:o.q>0?'belowBar':'aboveBar',shape:o.q>0?'arrowUp':'arrowDown',color:'#ffab4a',text:a.name});
+  for(const t of W.tape)if(t.s==sel){if(t.t0>=lo)m.push({time:snap(t.t0),position:t.d>0?'belowBar':'aboveBar',shape:t.d>0?'arrowUp':'arrowDown',color:'#6b74a8'});if(t.t1>=lo)m.push({time:snap(t.t1),position:t.d>0?'aboveBar':'belowBar',shape:'circle',color:t.pnl>0?'#33e6c7':'#ff6d88',text:sp(t.pnl).replace(/\.\d+/,'')})}
+  cs.setMarkers(m.sort((a,b)=>a.time-b.time));lines.forEach(l=>cs.removePriceLine(l));lines=W.ag.flatMap(a=>a.pos.filter(o=>o.s==sel).map(o=>[a,o])).sort((x,y)=>y[1].t-x[1].t).slice(0,2).map(([a,o])=>cs.createPriceLine({price:o.stop,color:'#ff6d8899',lineWidth:1,lineStyle:2,axisLabelVisible:true,title:a.name+' stop'}));
+  const k=W.ag.flatMap(a=>a.pos).filter(o=>o.s==sel).length;$('cn').textContent=`Real 5-minute candles from ${feed.name}. ${k?k+' trade'+(k>1?'s':'')+' open here.':'Nobody is in this one.'}`}
+const nm=a=>`<button class="lk" data-a="${a.id}" style="--k:${TCOL[a.team]}">${E(a.name||a.nm)}</button>`;
+function draw(light){if(!S||!W||!H)return;const pnl=TE.made(W,now),base=W.ag.length*1e4,tot=base+pnl,g=pnl/base;const so=view=='solo'&&X;$('pot').textContent=so?gbp(X.eq):gbp(tot);$('pct').textContent=sg(so?X.nav-1:g);$('pct').className='n '+cl(so?X.nav-1:g);$('tTv').textContent=sg(g);$('tTv').className='n '+cl(g);if(X){$('tSv').textContent=gbp(X.eq);$('tSv').className='n '+cl(X.nav-1)}if(view=='rush')return rush.draw();if(so)return drawSolo();blocks('pBlk',[...(S.bl||[])],[Date.now(),pnl,W.n],S.start,'The team');
+  const cnt=COINS.map(()=>0);for(const a of W.ag)for(const p of a.pos)cnt[p.s]++;if(!$('chips').children.length)$('chips').innerHTML=COINS.map((c,s)=>`${s&&TE.MARKETS[s].kind!=TE.MARKETS[s-1].kind?`<span class="lab">${TE.MARKETS[s].kind=='meme'?'Meme coins':'Stocks'}</span>`:''}<button data-c="${s}"><b>${c}</b><span class="n"></span><i></i></button>`).join('');
+  $('chips').querySelectorAll('button').forEach((b,s)=>{const v=now(s),d=H.col(s,3)[Math.max(0,H.n-288)],c=v/d-1;b.setAttribute('aria-pressed',s==sel);b.children[1].textContent=sg(c);b.children[1].className='n '+cl(c);b.children[2].textContent=cnt[s];b.children[2].hidden=!cnt[s]});chart();
+  const ev=W.log.filter(e=>e.k=='entry'||e.k=='exit').reverse();$('fs').textContent=`${W.n.toLocaleString('en-GB')} closed so far`;
+  const key=ev.slice(0,fdN).map(kk).join();if(key!=$('feed').k){$('feed').k=key;$('feed').innerHTML=ev.slice(0,fdN).map(e=>{const a=W.ag.find(a=>a.id==e.id)||W.gone.find(a=>a.id==e.id)||{id:e.id,name:'Trader '+e.id,team:e.who},o=e.k=='entry',m=e.msg.slice(a.name.length+1),i=o?m.indexOf(': '):m.indexOf('. ');return`<div class="row${fresh.has(kk(e))?' new':''}"><time>${hm(e.t)}</time><span>${nm(a)} <span class="${o?'buy':cl(e.v)}">${E((o?m.slice(0,i):m.slice(0,i).replace(/ for .*/,'')))}</span></span><b class="n ${cl(e.v)}">${o?'':sp(e.v)}</b><p>${E(m.slice(i+2).replace(/^./,c=>c.toUpperCase()))}</p></div>`}).join('')||'<p class="lab">No trades yet. The traders decide each time a 5-minute candle closes.</p>'}$('more').hidden=ev.length<=fdN;
+  const ps=W.ag.flatMap(a=>a.pos.map(p=>[a,p])).sort((x,y)=>y[1].t-x[1].t),sum=ps.reduce((a,[,p])=>a+pl(p),0);$('os').textContent=ps.length?sp(sum):'';$('os').className='n '+cl(sum);
+  $('open').innerHTML=ps.slice(0,opN).map(([a,p])=>{const v=pl(p),r=Math.max(-1,Math.min(1,v/(p.amt*p.dist/p.px))),w=Math.abs(r)*50;return`<div class="op" data-c="${p.s}"><span>${nm(a)} <span class="mute">${p.q>0?'long':'short'}</span> <b>${COINS[p.s]}</b></span><b class="n ${cl(v)}">${sp(v)}</b><span class="mute">${gbp(p.amt)} at ${px(p.px)}, stop ${(gap(p)*100).toFixed(1)}% away</span><span class="n ${cl(v)}" style="font-size:14px">${sg(v/p.amt)}</span><span class="bar"><i style="width:${w}%;${v>=0?'left:50%;background:var(--teal)':`right:50%;background:var(--rust)`}"></i></span></div>`}).join('')||'<p class="lab">Everyone is in cash.</p>';$('omore').hidden=ps.length<=opN;$('omore').textContent=`Show all ${ps.length}`;
+  if(light&&beats%4)return;const l=[...W.ag].sort((x,y)=>y.nav-x.nav);$('board').innerHTML=l.slice(0,bdN).map((a,i)=>`<div class="bd" data-a="${a.id}"><span class="n mute">${i+1}</span><span>${nm(a)}${a.gen?` <span class="mute">gen ${a.gen}</span>`:''}</span>${spark(a)}<span class="n ${cl(a.nav-1)}">${sg(a.nav-1)}</span></div>`).join('');$('bmore').hidden=bdN>=l.length;
+  const c=W.curve;if(rs.length&&c.length>1){[3,2,1].forEach((k,i)=>rs[i].setData(c.map(r=>({time:ct(r[0]),value:r[k]}))));rc.timeScale().fitContent()}$('rn').textContent=`Average result per seat since going live on ${dt(S.start)} at ${hm(S.start)}. Traders that were knocked out still count.`;
+  const ds=W.log.filter(e=>e.who=='darwin').reverse().slice(0,5);$('evo').innerHTML=`<p class="lab">${W.out||0} eliminated or retired, ${W.next-1-R.seats>0?W.next-1-R.seats:0} joined since the start.</p>`+ds.map(e=>`<div class="row"><time>${hm(e.t)}</time><span style="grid-column:2/-1">${E(e.msg)}</span></div>`).join('')}
+const spark=a=>{const p=[1,...a.c,a.nav],k=Math.ceil(p.length/40),q=p.filter((_,i)=>i%k==0||i==p.length-1),lo=Math.min(...q),hi=Math.max(...q);return`<svg viewBox="0 0 66 22" aria-hidden="true"><path fill="none" stroke="${TCOL[a.team]}" stroke-width="1.6" d="${q.map((v,i)=>(i?'L':'M')+(i/(q.length-1)*66).toFixed(1)+' '+(20-(v-lo)/(hi-lo||1)*18).toFixed(1)).join('')}"/></svg>`};
+/* ---- trading blocks: what each two, six or 24 hours made ---- */
+let view='team',blk=2;
+function blocks(id,l,cur,t0,who){const B=blk*HOUR,off0=-new Date().getTimezoneOffset()*6e4,end=t=>Math.ceil((t+off0)/B)*B-off0,m=new Map();let p=[t0,0,0];for(const x of [...l,cur]){if(x[0]<=t0)continue;const e=end(x[0]-1),o=m.get(e)||[0,0];o[0]+=x[1]-p[1];o[1]+=x[2]-p[2];m.set(e,o);p=x}
+  const now=end(cur[0]-1),q=[...m].slice(-12),mx=Math.max(1,...q.map(x=>Math.abs(x[1][0]))),n=m.get(now)||[0,0],left=now-Date.now(),lb=e=>blk==24?dt(e-B/2):`${hm(e-B)} to ${hm(e)}`;const won=q.filter(x=>x[1][0]>0).length;
+  $(id).innerHTML=`<div class="hd"><h2>Trading blocks</h2><div class="seg" role="group" aria-label="Block length">${[2,6,24].map(h=>`<button data-blk="${h}" aria-pressed="${h==blk}">${h} hours</button>`).join('')}</div></div><p>${blk==24?'Today':'This block, '+lb(now)}: <b class="n ${cl(n[0])}">${sp(n[0])}</b> from ${n[1]} finished trade${n[1]==1?'':'s'}. <span class="mute">${left>36e5?Math.floor(left/36e5)+'h ':''}${Math.floor(left%36e5/6e4)} min left.</span></p><div class="blk" role="img" aria-label="Result of the last ${q.length} blocks, ${won} of them up">${Array(12-q.length).fill('<div></div>').join('')}${q.map(([e,[v]])=>`<div class="${e==now?'now':''}" title="${lb(e)}: ${sp(v)}"><i style="height:${(Math.abs(v)/mx*46).toFixed(1)}%;${v>=0?'bottom:50%;background:var(--teal)':'top:50%;background:var(--rust)'}"></i></div>`).join('')}</div><p class="lab">${q.length>1?`${who} made money in ${won} of the last ${q.length} blocks. The outlined one is still running.`:'This is the first block. Each finished one stays here as a bar.'}${who=='Rush'?' Rush only trades while this page is open.':' Trading never stops between blocks.'}</p>`}
+
+/* ---- Solo's page ---- */
+let sc,sl0,dyN=9;
+function drawSolo(){if(!X||!L)return;$('sPot').textContent=gbp(X.eq,2);$('sPot').className='huge n';$('sPct').innerHTML=`<b class="${cl(X.nav-1)}">${sp(X.eq-1e4)} (${sg(X.nav-1)})</b> <span class="mute">since it started with £10,000</span>`;$('sSince').textContent=`Live since ${dt(L.start)}, ${hm(L.start)}`;
+  if(!sc&&window.LightweightCharts){sc=LightweightCharts.createChart($('sChart'),{...look,handleScroll:false,handleScale:false,timeScale:{...look.timeScale,rightOffset:1},localization:{priceFormatter:v=>gbp(v)}});sc.applyOptions({layout:{attributionLogo:false}});sl0=sc.addAreaSeries({lineColor:'#a772ff',topColor:'#a772ff55',bottomColor:'#a772ff05',lineWidth:2,priceLineVisible:false});sl0.createPriceLine({price:1e4,color:'#a3a9cb88',lineWidth:1,lineStyle:2,axisLabelVisible:false,title:'start'})}
+  if(sl0){const h=L.hist.map(x=>({time:ct(x[0]),value:x[1]*1e4})),t=ct(Math.floor(Date.now()/1e3)*1e3);if(t>h.at(-1).time)h.push({time:t,value:X.eq});sl0.setData(h);sc.timeScale().fitContent()}
+  const inv=X.hold.reduce((a,p)=>a+Math.abs(p.q)*now(p.s),0);$('sNum').innerHTML=[[gbp(inv),'in the market'],[X.mine,'finished trades'],[X.mine?Math.round(100*X.wins/X.mine)+'%':'–','of them won'],[gbp(X.fees||0,2),'paid in fees']].map(([v,l])=>`<div><b>${v}</b><span class="mute">${l}</span></div>`).join('');
+  const hp=p=>p.q*(now(p.s)-p.px)+p.got-p.fee,hs=[...X.hold].sort((a,b)=>Math.abs(b.q*now(b.s))-Math.abs(a.q*now(a.s))),sum=hs.reduce((a,p)=>a+hp(p),0);$('sSum').textContent=hs.length?sp(sum):'';$('sSum').className='n '+cl(sum);
+  $('sHold').innerHTML=hs.map(p=>{const v=hp(p),m=Math.abs(p.q)*now(p.s);return`<div class="op" data-c="${p.s}"><span><b>${FULL[p.s]}</b> <span class="mute">${p.q>0?'long, gains if it rises':'short, gains if it falls'}</span></span><b class="n ${cl(v)}">${sp(v)}</b><span class="mute">${gbp(m)} at ${px(p.px)}, now ${px(now(p.s))}</span><span class="n ${cl(v)}" style="font-size:14px">${sg(Math.sign(p.q)*(now(p.s)/p.px-1))}</span></div>`}).join('')||'<p class="lab">Nothing right now. Solo is waiting for its rules to agree.</p>';
+  $('sDiary').innerHTML=X.diary.slice(0,dyN).map(d=>`<div class="row"><time>${hm(d.t)}</time><span><b>${E(did(d).replace(/^./,c=>c.toUpperCase()).replace(/ for [+−]?£[\d,.]+$/,''))}</b></span><b class="n ${cl(d.v)}">${d.v!=null?sp(d.v):''}</b><p>${dt(d.t)}. ${E(d.why.replace(/^./,c=>c.toUpperCase()))}.</p></div>`).join('')||'<p class="lab">No trades yet. Solo looks again on the hour.</p>';$('sMore').hidden=X.diary.length<=dyN;
+  const on=L.ag.filter(a=>!a.bench),g=a=>SOLO.worth(L,a,L.last),best=[...on].sort((a,b)=>g(b)-g(a)),row=a=>`<div class="gr"><b>${E(TE.TEAMS[a.g.fam])} rule ${a.id}</b><span class="n ${cl(g(a))}">${g(a)<0?'−':'+'}${Math.abs(g(a)).toFixed(2)}</span><span class="mute">${E(TE.how(a.g,HOUR))}</span></div>`;
+  $('sLearn').textContent=`${on.length} rules share the money and ${L.ag.length-on.length} more are on trial without any. ${(L.paper-(L.studied||0)).toLocaleString('en-GB')} paper trades graded since going live, on top of what it studied beforehand. A grade of +0.10 means a rule has made about a tenth of what it risked per trade.`;$('sRules').innerHTML=`<h3>Trusted most</h3>${best.slice(0,3).map(row).join('')}<h3 style="margin-top:12px">Trusted least</h3>${best.slice(-2).reverse().map(row).join('')}`;
+  $('sNotes').innerHTML=L.notes.slice(0,6).map(n=>`<div class="row"><time>${dt(n.t)}</time><span style="grid-column:2/-1">${E(n.msg)}</span></div>`).join('')||'<p class="lab">None since it started. Once a day Solo checks whether an idea on trial, after 80 paper trades, is clearly better than its weakest rule. Only then does the idea get real money.</p>';
+  const mk=L.mk.map((g,s)=>[g.w?g.m/g.w:0,s,g.n]).filter(x=>x[2]>=20).sort((a,b)=>b[0]-a[0]);$('sMk').innerHTML=[...mk.slice(0,4),...mk.slice(-4)].map(([v,s,n])=>`<div class="gr"><span><b>${FULL[s]}</b> <span style="color:var(--mute)">${n.toLocaleString('en-GB')} trades</span></span><span class="n ${cl(v)}">${v<0?'−':'+'}${Math.abs(v).toFixed(2)}</span></div>`).join('')+'<p class="lab">Four best and four worst, as the average result per unit risked.</p>';
+  blocks('sBlk',(L.sb||[]).map(x=>[x[0],(x[1]-1)*1e4,x[2]]),[Date.now(),X.eq-1e4,X.mine],L.start,'Solo')}
+function soloTruth(){const T=NOTEBOOK.test,m=l=>l.reduce((a,b)=>a+b,0)/l.length;$('sTruth').innerHTML=`<h2>How Solo works</h2><div class="facts"><div><span class="big">Live</span><span class="mute">only. Every trade here was made after it went live, at the price of the moment.</span></div><div><span class="big">1</span><span class="mute">pot of £10,000. It never gets topped up, reset or cloned.</span></div><div><span class="big">1 hour</span><span class="mute">between decisions. Its pot moves with live prices all the time.</span></div><div><span class="big">£0</span><span class="mute">of real money.</span></div></div><p class="mute">Solo trades slowly because fees ate every fast rule tested, and it usually keeps most of its pot in cash. No more than about a quarter goes into one market. Do not expect it to climb steadily: tested on past prices before launch, it gained ${sg(m(T.old.out),0)} over three years and then ${sg(m(T.recent.out),0)} over seven months. The cost of holding a short overnight is not counted.</p>`}
+function truth(){const f=SEEDS.fams,tr=TE.MAKERS.reduce((a,k)=>a+f[k].tried,0);$('truth').innerHTML=`<h2>How this works</h2><div class="facts"><div><span class="big">Live</span><span class="mute">only. Every trade was made after the team went live.</span></div><div><span class="big">${COINS.length}</span><span class="mute">markets: coins, meme coins and stocks.</span></div><div><span class="big">5 min</span><span class="mute">between decisions. Stops are watched every few seconds.</span></div><div><span class="big">£0</span><span class="mute">of real money. Prices are real, the pots are pretend.</span></div></div><p class="mute">Fees make fast trading hard. None of the ${tr} rules tested before launch beat them, so the likely result is a slow loss, and the contest is to see whether cloning winners can change that. While this page is shut nothing is computed. When you open it again, trading carries on from where it stopped, working through the prices since then in order. ${window.claude?.use?'Up to two days away is traded in full, on longer candles the longer you were gone. Beyond that the team only has its stops checked.':'Up to ten days away is traded in full.'} Stock prices are contracts that follow the real share day and night, so they can drift when the stock market is closed. Pots are in pounds and prices in dollars, with currency moves ignored. None of this is advice to trade real money.</p>`}
+
+/* ---- details ---- */
+function openA(id){const a=W.ag.find(a=>a.id==id),g=W.gone.find(a=>a.id==id);if(!a&&!g)return;const x=a||g;$('dn').textContent=x.name;const tr=W.tape.filter(t=>t.id==id).slice(0,12);
+  $('db').innerHTML=`${a?`<p>${E(TE.how(a.g))}</p>${a.note?`<p class="mute">Claude's reasoning: ${E(a.note)}</p>`:''}`:`<p>${E(g.cause)} ${dt(g.died)}.</p>`}<div class="mini">${[[a?gbp(a.eq):sg(g.nav-1),a?'pot now':'final return'],...(a?[[sg(a.nav-1),'return'],[a.n?Math.round(100*a.wins/a.n)+'%':'–','trades won'],[sg(a.nav/a.peak-1,1),'from its best']]:[]),[x.n,'closed trades'],[x.gen,'generation']].map(([v,l])=>`<div><b>${v}</b><span class="mute">${l}</span></div>`).join('')}</div>${x.par?`<p class="mute">Cloned from trader ${x.par}.</p>`:''}
+  ${a?`<h3>Open trades</h3>${a.pos.map(p=>`<div class="row"><time>${hm(p.t)}</time><span>${p.q>0?'Long':'Short'} <b>${FULL[p.s]}</b> at ${px(p.px)}</span><b class="n ${cl(pl(p))}">${sp(pl(p))}</b><p>${E(p.why.replace(/^./,c=>c.toUpperCase()))}. Stop at ${px(p.stop)}.</p></div>`).join('')||'<p class="mute">None. All in cash.</p>'}`:''}<h3>Latest closed trades</h3>${tr.map(t=>`<div class="row"><time>${hm(t.t1)}</time><span>${t.d>0?'Long':'Short'} <b>${FULL[t.s]}</b>, ${px(t.p0)} to ${px(t.p1)}</span><b class="n ${cl(t.pnl)}">${sp(t.pnl)}</b><p>${E(t.why)}</p></div>`).join('')||'<p class="mute">None yet.</p>'}`;if(!$('dlg').open)$('dlg').showModal();$('dlg').scrollTop=0}
+function openN(k){const n=ND.get(k);$('dn').textContent=n[1];const l=W?[...W.ag].filter(a=>a.team==k).sort((x,y)=>y.nav-x.nav):[],lg=W?[...W.log].reverse().filter(e=>e.who==k).slice(0,8):[];
+  $('db').innerHTML=`<p><b style="color:${n[2]}">${n[4]}.</b> ${n[5]}</p>${k=='scout'?`<button class="go" id="inv">Ask Claude to invent a trader</button><p class="mute" id="invs">Uses one Claude request from your plan. The new trader starts with £10,000 and follows the same limits as everyone else.</p>`:''}${l.length?`<h3>Its traders</h3>${l.map((a,i)=>`<div class="bd" data-a="${a.id}"><span class="n mute">${i+1}</span>${nm(a)}${spark(a)}<span class="n ${cl(a.nav-1)}">${sg(a.nav-1)}</span></div>`).join('')}`:''}${lg.length?`<h3>Latest work</h3>${lg.map(e=>`<div class="row"><time>${hm(e.t)}</time><span style="grid-column:2/-1">${E(e.msg)}</span></div>`).join('')}`:''}`;
+  if(k=='scout')$('inv').onclick=invent;if(!$('dlg').open)$('dlg').showModal();$('dlg').scrollTop=0}
+async function invent(){const s=$('invs'),b=$('inv');if(!S||busy){s.textContent='Wait for this run to finish.';return}if(S.ag.filter(a=>a.team=='scout').length>=4){s.textContent='Claude already has four traders in the contest. One has to go first.';return}b.disabled=true;
+  try{const ask=window.claude?.use?await window.claude.use('sample'):null;if(!ask){s.textContent='This only works when the page is open in Claude.';return}s.textContent='Claude is thinking…';glow.scout=1;const i=H.n-1,mk=COINS.map((c,s)=>({market:c,state:TE.regime(H,s,i),h1:+(H.f('ret',s,12)[i]*100).toFixed(2),h12:+(H.f('ret',s,144)[i]*100).toFixed(2),normalMovePct:+(H.f('atr',s,48)[i]/now(s)*100).toFixed(3)})),bd=[...S.ag].sort((x,y)=>y.nav-x.nav).map(a=>({rule:TE.how(a.g),returnPct:+((a.nav-1)*100).toFixed(2),trades:a.n}));
+    const v=await ask.json(`You design one rule-based trader for a simulated contest on 5-minute candles of crypto, meme coins and stocks. No real money. Costs are about 0.3% per round trip, so trading rarely matters.\nMarkets now: ${JSON.stringify(mk)}\nBest and worst rivals: ${JSON.stringify([...bd.slice(0,5),...bd.slice(-4)])}\nReply with JSON only: {"fam":one of ${JSON.stringify(TE.MAKERS)},"n":fast window in bars (one of 6,12,24,36,48,72),"m":slow window in bars, at least 2n (12 to 144),"th":threshold (trend 0.5-3 normal moves, dip 1.5-3 deviations, momentum 0.5-2, squeeze 1-2.5 where lower is quieter, rotate 0.25-2 percent, breakout 0),"k":stop distance in normal moves (6-20),"hold":longest hold in bars (24-288),"long":1 for long only else 0,"top":1-3 for rotate only,"why":"one plain sentence under 160 characters"}`),g=TE.clean(v);if(!g)throw{code:'shape'};
+    const a=TE.join(S,'scout',g,null,S.last+BAR,String(v.why||'').slice(0,200));TE.emit(S,'scout',Date.now(),`${a.name} joins: ${a.note}`,{k:'clone',id:a.id});S.ed=(S.ed||0)+1;live();save();draw();speak('scout',`${a.name} joins the contest. ${a.note}`,1);openA(a.id)}
+  catch(e){s.textContent=e?.code=='rate_limited'?'Claude is busy or your limit is reached. Try again later.':e?.code=='not_granted'?'Claude was not allowed to answer here.':'Claude did not return a usable rule. Try again.'}finally{b.disabled=false}}
+
+/* ---- trouble, said plainly ---- */
+function trouble(e){err=e||{};const c=err.code||'',j=$('join'),st=$('st');st.className='bad';const need=['server_not_connected','needs_reauth','not_in_manifest','approval_required','consent_required','selection_required','blocked_by_policy','server_not_found','no_mcp','not_granted','capability_disabled','held_export'].includes(c);
+  if(!need){st.lastChild.textContent=c=='store'?'Still loading your saved pots. Nothing has been reset':c=='shape'?err.message:'Prices paused. Trying again';return}st.lastChild.textContent='Live prices are not connected';$('phase').textContent='Waiting';
+  const how={server_not_connected:1,server_not_found:1,needs_reauth:1}[c];j.innerHTML=how?`<h2>One step to go live</h2><p>Prices come through Claude's free Crypto.com connector. It needs no account or key and only reads public prices.</p><ol><li>Open <a href="https://claude.ai/customize/connectors" target="_blank" rel="noopener">Connectors in Claude</a>.</li><li>Search for Crypto.com and tap Connect.</li><li>Come back and tap the button.</li></ol><button class="go" id="again">Start trading</button>`:c=='no_mcp'||c=='not_granted'||c=='capability_disabled'||c=='held_export'?`<h2>Open this in Claude</h2><p>${E(err.message&&c=='held_export'?err.message:'This view cannot reach live prices. Open the page on claude.ai or in the Claude app while signed in.')}</p><button class="go" id="again">Try again</button>`:`<h2>Allow live prices</h2><p>Claude needs your OK for this page to read public prices from Crypto.com.</p><button class="go" id="again">Allow and start</button>`;
+  j.hidden=false;$('again').onclick=()=>{j.hidden=true;st.className='';st.lastChild.textContent='Connecting to live prices';if(!S||!H)start();else roll()}}
+
+/* ---- start ---- */
+let beating=false;
+/* what happened since the last visit */
+function away(b){const t=TE.made(W,now)-b.team,o=X.eq-b.solo,n=W.n-b.n,k=X.mine-b.sn,x=(W.out||0)-b.out;$('back').innerHTML=`<div class="hd"><h2>While you were away</h2><button id="bx">Got it</button></div><p>${ago(S.last-b.last)} of trading, picked up from exactly where you left it.</p><div class="mini">${[[sp(t),'the team',cl(t)],[sp(o),'Solo',cl(o)],[n,'team trades finished',''],[k,'Solo trades finished',''],[x,x==1?'trader knocked out':'traders knocked out','']].map(([v,l,c])=>`<div><b class="n ${c}">${v}</b><span class="mute">${l}</span></div>`).join('')}</div>`;$('back').hidden=false;$('bx').onclick=()=>$('back').hidden=true}
+const span=ms=>{const m=Math.floor(ms/6e4),h=Math.floor(m/60),d=Math.floor(h/24);return d?`${d} day${d>1?'s':''} ${h%24}h`:h?`${h}h ${m%60}m`:`${m} min`};
+async function start(){if(busy)return;busy=true;try{feed=feed||await FEED.open();speak('prices',`Connecting to ${feed.near} for live prices.`);const l=await recall('contest',better),[hb,sl,hh]=await Promise.all([recall('candles',longer),recall('solo',better),recall('hours',longer)]);
+    S=l;L=sl;if(S)S.realC??=S.tape.reduce((x,t)=>x+(S.ag.find(a=>a.id==t.id)?.team=='coin'?t.pnl:0),0);const b4=S&&L&&{last:S.last,team:(S.real||0)+S.ag.reduce((x,a)=>x+a.eq-a.cash-a.pos.reduce((y,p)=>y+p.fee,0),0),solo:L.eq,n:S.n,sn:L.mine,out:S.out||0};if(b4){const p=S.ag.length*1e4;$('pot').textContent=gbp(p+b4.team);$('pct').textContent=sg(b4.team/p);$('tTv').textContent=sg(b4.team/p);$('tSv').textContent=gbp(b4.solo);$('st').lastChild.textContent='Catching up on what you missed'}H=hb?new TE.Hist(hb.t0,hb.b):null;HS=hh?new TE.Hist(hh.t0,hh.b,1,HOUR):null;$('phase').textContent=S?'Catching up':'Starting';
+    const from=S?.last,five=await pull('5m',S?S.last-BAR:Date.now()-(TE.WARM+290)*BAR),had=S?.runs||0;let n=await bridge(five);if(!H||H.t0+H.n*BAR<firstOf(five)){const f=firstOf(five),r=(await pull('15m',f-150*BAR)).map(l=>TE.split(l.filter(r=>r[0]<f),3).filter(r=>r[0]<f));merge(five.map((l,s)=>r[s].concat(l)))}else merge(five);
+    /* a new contest begins now: nothing before this moment is traded, and the first decisions come when the next candle closes */
+    if(!S){S=TE.fresh(Date.now(),[...SEEDS.seeds].filter(s=>s.g.fam!='coin').map(s=>s.g).concat(SEEDS.seeds.filter(s=>s.g.fam=='coin').map(s=>s.g)));S.last=H.t0+(H.n-1)*BAR;S.feed=feed.name;S.first=S.start}
+    const r=await catchUp();live();draw();if(b4)soloKnown=null;await soloRun();live();ok();busy=false;save();watch();draw();n+=r?.played||0;if(b4&&S.last-b4.last>=2*BAR)away(b4);
+    if(from==null)speak('lead',`We are live from ${hm(S.start)}. Every pot starts at £10,000, and the team makes its first decisions at ${hm(S.last+2*BAR)}.`,1);else if(n>1)speak('lead',`Welcome back. You were away ${ago(S.last-from)}, and trading has carried on to now.`,1);if(r?.ok)report(r);if(!beating){beating=true;beat()}rush.truth();rush.start()}
+  catch(e){busy=false;trouble(e);if(!['server_not_connected','needs_reauth','no_mcp','not_in_manifest','approval_required','consent_required','held_export','not_granted','blocked_by_policy','capability_disabled','selection_required','server_not_found'].includes(e?.code))setTimeout(()=>{if(!S||!H)start()},12000)}}
+setInterval(()=>{const t=Date.now(),l=Math.ceil((BAR-t%BAR)/1e3);$('clock').textContent=new Date(t).toLocaleTimeString('en-GB');if(!S||!W||err)return;$('run').textContent=`Same pots since ${dt(S.start)}, ${hm(S.start)} (${span(t-S.start)}).${savedAt?` Saved ${hm(savedAt)}.`:''}`;$('st').lastChild.textContent=busy?'Pretend money. Running now':`Pretend money. Next run in ${l/60|0}:${String(l%60).padStart(2,'0')}`;if(!busy)$('phase').textContent=busyTalk||typing&&Qm.length?'Working':'Watching'},500);
+const rush=RUSHVIEW({$,E,gbp,sp,sg,cl,hm,dt,ago,ct,toast,blocks,put,look:()=>look,feed:()=>feed,view:()=>view,recall:()=>recall('rush',better)});
+const show=v=>{view=v;for(const[k,p,t]of[['team','vT','tT'],['solo','vS','tS'],['rush','vR','tR']]){$(p).hidden=v!=k;$(t).setAttribute('aria-selected',v==k)}try{localStorage.setItem('team-tab',v)}catch{}draw();if(v=='rush'){rush.draw();rush.step()}};$('tR').onclick=()=>show('rush');$('tT').onclick=()=>show('team');$('tS').onclick=()=>show('solo');$('sMore').onclick=()=>{dyN+=20;draw()};
+document.addEventListener('click',e=>{const k=e.target.closest('[data-blk]');if(k){blk=+k.dataset.blk;return draw()}const a=e.target.closest('[data-a]'),n=e.target.closest('[data-node]'),c=e.target.closest('[data-c]');if(a&&W)return openA(+a.dataset.a);if(n)return openN(n.dataset.node);if(c){if(view=='solo')show('team');manual=Date.now();$('follow').setAttribute('aria-pressed',false);$('follow').textContent='Follow trades';choose(+c.dataset.c);if(c.classList.contains('op'))$('ct').scrollIntoView({behavior:CALM?'auto':'smooth',block:'center'})}});
+$('follow').onclick=()=>{manual=manual?0:Date.now()+1e12;$('follow').setAttribute('aria-pressed',!manual);$('follow').textContent=manual?'Follow trades':'Following trades'};
+$('more').onclick=()=>{fdN+=20;$('feed').k='';draw()};$('omore').onclick=()=>{opN=99;draw()};$('bmore').onclick=()=>{bdN=99;draw()};$('dx').onclick=()=>$('dlg').close();$('dlg').onclick=e=>{if(e.target==$('dlg'))$('dlg').close()};$('toast').onclick=()=>{$('toast').hidden=true;if($('toast').dataset.id=='solo')show('solo');else if($('toast').dataset.id=='rush')show('rush');else if(W)openA(+$('toast').dataset.id)};
+const ro=new ResizeObserver(place);ro.observe(ring);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S&&H&&!busy&&Math.floor(Date.now()/BAR)*BAR>S.last+BAR)roll()});
+place();truth();soloTruth();charts();requestAnimationFrame(frame);speak('lead','Morning, team. Pretend money, real prices.');rush.truth();try{const v=localStorage.getItem('team-tab');if(v=='solo'||v=='rush')show(v)}catch{}start();
+}</script>
+</body>
+</html>

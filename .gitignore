@@ -1,2 +1,7 @@
 .hub/
 __pycache__/
+*.pyc
+arena/cache/
+arena/live_state.json.gz
+arena/live_state.json.gz.lock
+arena/live_state.json.gz.tmp

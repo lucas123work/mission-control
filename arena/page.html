@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>The Arena</title>
+<meta name="claude:search" content="The Arena: a dashboard of 80 simulated trading agents in 8 teams competing on real crypto, share, gold and currency prices, each with a pretend £10,000. Shows the league table, a map of every agent's life, eliminations and clones, every trade with its reason and chart, and research results. Dark neon control-room look. Also: trading tournament, evolution simulator, paper trading leaderboard.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Orbitron:wght@600;700&family=Rajdhani:wght@500;600;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#06070d;--panel:#12141f;--panel2:#191c2b;--line:#2b2c49;--ink:#eaeaf5;--mute:#a0a5c4;--violet:#b36bff;--teal:#33e6c7;--amber:#ffb648;--rust:#ff6d88;--grey:#8a8fae;
+--mono:"IBM Plex Mono",ui-monospace,monospace;--disp:Orbitron,"Rajdhani",sans-serif}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.45 Rajdhani,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}
+h1{font:700 clamp(30px,5vw,50px)/1.06 var(--disp);letter-spacing:-.01em;text-wrap:balance}
+h2{font:600 22px/1.2 var(--disp)}h3{font-size:19px;font-weight:700}
+b,strong{font-weight:700}a{color:var(--teal)}
+.num,td.n,th.n{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.mute{color:var(--mute)}.up{color:var(--teal)}.dn{color:var(--rust)}
+.wrap{max-width:1280px;margin:auto;padding-inline:clamp(16px,3vw,32px)}
+header{background:linear-gradient(180deg,#1b1238,#0b0a1a);border-bottom:1px solid var(--line)}
+.bar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding-block:14px}
+.brand{font:700 18px var(--disp);display:flex;gap:10px;align-items:center;margin-right:auto}
+.ring{width:22px;height:22px;border:2px solid var(--violet);border-radius:50%;display:grid;place-items:center}
+.ring:after{content:"";width:8px;height:8px;border-radius:50%;background:var(--teal)}
+.pill{border:1px solid var(--line);border-radius:99px;padding:5px 14px;background:#0008;font-size:16px}
+.pill i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:8px;background:var(--amber)}.pill.on i{background:var(--teal)}.pill.bad i{background:var(--rust)}
+button,select{font:inherit;color:inherit;background:var(--panel2);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:6px 14px;cursor:pointer}
+select{font-size:16px}
+:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+[aria-pressed=true],[aria-selected=true]{background:var(--violet);border-color:var(--violet);color:#12061f;font-weight:700}
+.seg{display:inline-flex}.seg button{border-radius:0}.seg button:first-child{border-radius:8px 0 0 8px}.seg button:last-child{border-radius:0 8px 8px 0;border-left:0}
+.hero{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:32px;padding-block:18px 30px;align-items:end}
+.hero .say{display:grid;gap:16px}
+.figs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));border-top:1px solid var(--line)}
+.figs div{padding:14px 14px 16px 0}.figs b{display:block;font:600 clamp(20px,2.4vw,30px)/1.15 var(--mono)}.figs span{color:var(--mute);font-size:16px;line-height:1.2;display:block}
+nav{position:sticky;top:0;z-index:5;background:#0a0b15;border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:6px;overflow-x:auto;padding-block:8px}nav a{flex:none;text-decoration:none;color:var(--ink);padding:9px 16px;border-radius:8px;min-height:44px}
+nav a[aria-current]{background:var(--panel2);box-shadow:inset 0 -3px var(--violet)}
+main{padding-block:26px 70px;display:grid;gap:34px}main>section{display:grid;gap:26px}main>section[hidden]{display:none}
+.head{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:end;justify-content:space-between}.head p{max-width:66ch;color:var(--mute)}.head div{display:grid;gap:4px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+.teams{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.teams.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+.team{text-align:left;display:grid;gap:7px;align-content:start;background:var(--panel);padding:14px;border-radius:12px;font-weight:500}
+.team[aria-pressed=true]{background:var(--panel2);color:var(--ink);box-shadow:inset 0 0 0 2px var(--c);font-weight:500;border-color:transparent}
+.team h3{display:flex;gap:9px;align-items:center}.dot{flex:none;width:11px;height:11px;border-radius:50%;background:var(--c);display:inline-block}
+.team p{color:var(--mute);font-size:16px;line-height:1.25}.seats{display:flex;flex-wrap:wrap;gap:3px;min-height:12px}.seats i{width:9px;height:12px;border-radius:2px;background:var(--c)}
+.team .row{display:flex;justify-content:space-between;gap:8px;font-size:16px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:16px}th{font-weight:600;color:var(--mute);text-align:left;white-space:nowrap}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line)}.n{text-align:right;white-space:nowrap}td.n{font-size:15px}
+tbody tr[data-a],tbody tr[data-t]{cursor:pointer}tbody tr[data-a]:hover,tbody tr[data-t]:hover,tr.sel{background:var(--panel2)}
+td svg{display:block}.who{display:flex;gap:9px;align-items:center;white-space:nowrap}.who button{all:unset;cursor:pointer;font-weight:700}.who button:focus-visible{outline:2px solid var(--amber)}
+.tag{font-size:14px;padding:1px 8px;border-radius:99px;border:1px solid currentColor;white-space:nowrap}
+.mk{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.mk button{text-align:left;padding:10px 12px;display:grid;gap:2px}.mk [aria-pressed=true]{background:var(--panel2);color:var(--ink);box-shadow:inset 0 0 0 2px var(--violet)}
+.mk .t{display:flex;justify-content:space-between}
+svg text{fill:var(--mute);font:500 13px var(--mono)}.chart{position:relative;width:100%}.chart svg{display:block;width:100%;overflow:visible}
+.tip{position:absolute;pointer-events:none;background:#05060c;border:1px solid var(--line);border-radius:8px;padding:7px 11px;font-size:15px;line-height:1.35;z-index:4;max-width:270px}
+#river{width:100%;display:block;cursor:pointer;touch-action:pan-y}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:16px;color:var(--mute)}.key span{display:flex;gap:7px;align-items:center}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.two>*{align-content:start;display:grid;gap:10px}
+.ev{display:grid;grid-template-columns:88px minmax(0,1fr);gap:4px 12px;padding:8px 0;border-bottom:1px solid var(--line);font-size:16px}.ev time{color:var(--mute);font:14px/1.7 var(--mono)}
+.big{font:700 clamp(34px,5vw,56px)/1 var(--mono)}.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}.facts>div{display:grid;gap:8px;align-content:start}
+.tb{display:grid;gap:0}.tb>div{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+.hb{position:relative;height:26px}.hb i{position:absolute;top:5px;bottom:5px;border-radius:3px}.hb u{position:absolute;top:0;bottom:0;width:1px;background:var(--mute)}.hb s{position:absolute;top:1px;bottom:1px;background:#8a8fae33;text-decoration:none}.hb span{position:absolute;top:1px;font:500 14px/24px var(--mono)}
+dialog{color:inherit;background:var(--panel);border:1px solid var(--violet);border-radius:14px;padding:0;width:min(960px,calc(100vw - 20px));max-height:92vh;overflow:auto}dialog::backdrop{background:#04040ae0}
+dialog>div{padding:20px;display:grid;gap:18px}dialog .x{position:sticky;top:0;z-index:6;display:flex;justify-content:space-between;gap:12px;align-items:center;background:var(--panel);padding:12px 20px;border-bottom:1px solid var(--line)}
+.mini{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:12px}.mini b{display:block;font:600 19px var(--mono)}.mini span{color:var(--mute);font-size:15px}
+.kin{display:flex;flex-wrap:wrap;gap:8px}.empty{color:var(--mute);padding:18px 0}
+ul{margin:0;padding-left:20px;display:grid;gap:7px;max-width:75ch}
+#load{padding:60px 0}
+.floor{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px;align-items:start}.floor>.panel{display:grid;gap:10px}
+.fd{display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:2px 12px;padding:10px 0;border-bottom:1px solid var(--line);align-items:baseline}.fd time{font:500 14px var(--mono);color:var(--mute)}
+.fd p{grid-column:2/-1;color:var(--mute);font-size:15.5px;line-height:1.3}.fd button,.nr button{all:unset;cursor:pointer;font-weight:700}.fd button:focus-visible{outline:2px solid var(--amber)}.fd .dot{margin-right:7px}
+.act{font-weight:700}.act.in{color:var(--amber)}
+.nr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:9px 0;border-bottom:1px solid var(--line)}.nr p{grid-column:1/-1;color:var(--mute);font-size:15.5px;line-height:1.3}
+.clock{font:600 clamp(30px,4vw,44px)/1 var(--mono);color:var(--teal)}
+.gate{font:700 15px var(--mono);letter-spacing:.18em;white-space:nowrap}
+.reg{display:flex;flex-wrap:wrap;gap:6px}.reg span{border:1px solid var(--line);border-radius:6px;padding:2px 9px;font-size:15px}
+#toast{position:fixed;z-index:9;right:16px;bottom:16px;max-width:min(420px,calc(100vw - 32px));background:#05060c;border:1px solid var(--amber);border-radius:10px;padding:12px 16px}#toast[hidden]{display:none}
+dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 16px;margin:0}dt{font:600 17px var(--mono);text-align:right}dd{margin:0;color:var(--mute)}
+@media(max-width:900px){.hero{grid-template-columns:minmax(0,1fr);align-items:start}.hero .say{order:-1}.figs{grid-template-columns:repeat(3,minmax(0,1fr))}.teams,.teams.four,.two,.facts{grid-template-columns:repeat(2,minmax(0,1fr))}.teams:not(.four) .team:last-child{grid-column:1/-1}}
+@media(max-width:900px){.floor{grid-template-columns:minmax(0,1fr)}}@media(max-width:620px){.two,.facts{grid-template-columns:minmax(0,1fr)}.team p{display:none}.team{padding:11px}.tb>div{grid-template-columns:repeat(2,minmax(0,1fr))}.tb>div>:first-child{grid-column:1/-1}.tb .h>:first-child,.med,#league td:first-child,#league th:first-child{display:none}th,td{padding:9px 7px}}
+@media(prefers-reduced-motion:no-preference){.pill.on i{animation:p 2s infinite}@keyframes p{50%{opacity:.35}}.new{animation:nw 5s ease-out}@keyframes nw{0%,30%{background:#ffb64833}}.tk{animation:tk .9s}@keyframes tk{0%{background:#ffffff26}}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="bar"><div class="brand"><span class="ring"></span>The Arena</div><a id="hub" href="/" hidden>Back to Mission Control</a><a id="team" href="team/" hidden>Live trading team</a><span class="pill" id="pill"><i></i><span>Loading</span></span>
+    <span class="seg" role="group" aria-label="Which record to show"><button id="mLive" aria-pressed="true">Live</button><button id="mReplay" aria-pressed="false">Replay 2022–26</button></span></div>
+  <div class="hero"><div class="chart" id="race" role="img" aria-label="Champions Fund against coin flippers and Bitcoin"></div>
+    <div class="say"><h1 id="title">Real prices, pretend money</h1><p id="sub">Loading the agents and their trades…</p></div></div>
+  <div class="figs" id="figs"></div>
+</div></header>
+<nav aria-label="Sections"><div class="wrap"><a href="#floor">Live floor</a><a href="#league">League</a><a href="#desk">Desk</a><a href="#trades">Trades</a><a href="#evolution">Evolution</a><a href="#research">Research</a></div></nav>
+<main class="wrap">
+<section id="floor">
+  <div class="floor"><div class="panel"><div class="head"><div><h2>As it happens</h2><p id="fs"></p></div></div><div id="feed"></div><button id="fmore">Show more</button></div>
+  <div style="display:grid;gap:18px"><div class="panel" id="cd" hidden><h3>Next decisions in</h3><p class="clock" id="clock">–</p><p class="mute">Agents decide when each hourly bar closes and fill at the new hour's opening price. Stops work all hour.</p></div>
+  <div class="panel"><h3>One rule away</h3><p class="mute">Trades that need just one more condition.</p><div id="near"></div></div></div></div>
+  <div class="head"><div><h2>Open trades</h2><p id="os"></p></div><label>Sort by <select id="osort"><option value="new">Newest</option><option value="win">Biggest gain</option><option value="loss">Biggest loss</option><option value="stop">Closest to its stop</option></select></label></div>
+  <div class="panel scroll"><table><thead><tr><th>Trade</th><th class="n">Result</th><th class="n med">In at</th><th class="n med">Now</th><th class="n">To stop</th><th class="n med">Opened</th><th class="med">Why</th></tr></thead><tbody id="open"></tbody></table></div><button id="omore">Show all</button>
+</section>
+<section id="desk"></section>
+<section id="league">
+  <div class="head"><div><h2 id="tt">Eight teams, eight ways to trade</h2><p>Each block is one living agent. Pick a team to filter the whole page.</p></div></div>
+  <div class="teams" id="teams"></div>
+  <div class="head"><div><h2 id="lt">League table</h2><p id="lp"></p></div><label>Sort by <select id="sort"><option value="ret">Return</option><option value="score">Proof score</option><option value="n">Trades</option><option value="mdd">Smallest fall</option><option value="gen">Generation</option></select></label></div>
+  <div class="panel scroll"><table><thead><tr><th class="n">#</th><th>Agent</th><th class="n">Pot</th><th class="n">Return</th><th class="n">Proof</th><th class="n">Trades</th><th class="n">Won</th><th class="n">Worst fall</th><th>Record</th><th class="n">Gen</th></tr></thead><tbody id="rows"></tbody></table></div><button id="lmore">Show all</button>
+</section>
+<section id="evolution">
+  <div class="head"><div><h2>Every life in the arena</h2><p>Each thread is one agent, left to right through time. Red ends were eliminated for falling too far from their peak. When a seat empties, a clone of a winner usually takes it. Tap a thread to light up its family.</p></div><button id="clr" hidden>Clear family</button></div>
+  <div class="panel chart"><canvas id="river" aria-label="Timeline of every agent's life by seat"></canvas><div class="tip" id="rtip" hidden></div></div>
+  <div class="key" id="rkey"></div>
+  <div class="two"><div class="panel"><h3>Eliminations and births</h3><label class="mute">Show <select id="evk"><option value="">everything</option><option value="eliminated">eliminated</option><option value="culled">retired</option><option value="clone">clones</option><option value="born">new recruits</option><option value="prize">prizes</option><option value="lab">Claude Lab</option></select></label><div id="events"></div><button id="more">Show more</button></div>
+  <div class="panel"><h3>Greatest families</h3><p class="mute">Founders whose clones have won the most medals.</p><div class="scroll"><table><thead><tr><th>Founder</th><th class="n">Descendants</th><th class="n">Alive</th><th class="n">Medals</th></tr></thead><tbody id="fams"></tbody></table></div></div></div>
+</section>
+<section id="trades">
+  <div class="head"><div><h2>Markets</h2><p>Real prices, with the change over the last 7 days. The small count is how many agents hold each one right now. Pick one to see the chart and who traded it.</p></div></div>
+  <div class="mk" id="mk"></div>
+  <div class="panel"><div class="head"><h3 id="pt"></h3><span class="mute" id="ps"></span></div><div class="chart" id="pc"></div></div>
+  <div class="head"><div><h2>Trade tape</h2><p>Every closed trade, newest first, with why the agent got in and why it got out.</p></div></div>
+  <div class="panel scroll"><table><thead><tr><th>Closed</th><th>Agent</th><th>Trade</th><th class="n">In</th><th class="n">Out</th><th class="n">Result</th><th>Why</th></tr></thead><tbody id="tape"></tbody></table></div><button id="tmore">Show more trades</button>
+</section>
+<section id="research"></section>
+<p id="load" hidden></p>
+</main>
+<div id="toast" role="status" hidden></div>
+<dialog id="dlg" aria-label="Agent details"><div class="x"><h2 id="dn"></h2><button id="dx">Close</button></div><div id="db"></div></dialog>
+<script>{
+const $=i=>document.getElementById(i),E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const COL={trend:'#3987e5',breakout:'#d95926',dip:'#199e70',rotate:'#c98500',squeeze:'#d55181',invent:'#4fae2f',claude:'#9085e9',desk:'#e6e9f7',coin:'#8a8fae'};
+const gbp=(v,d=0)=>(v<0?'−':'')+'£'+Math.abs(v).toLocaleString('en-GB',{minimumFractionDigits:d,maximumFractionDigits:d});
+const sg=(v,d=1)=>{const n=Math.abs(v*100).toFixed(d);return(+n==0?'':v>0?'+':'−')+n+'%'},cls=v=>v>0?'up':v<0?'dn':'';
+const px=v=>v==null?'–':v>=1000?v.toLocaleString('en-GB',{maximumFractionDigits:0}):v>=10?v.toFixed(2):v.toPrecision(4);
+const day=t=>new Date(t*1e3).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'2-digit',timeZone:'UTC'}),
+ stamp=t=>new Date(t*1e3).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'UTC'}),N=v=>v.toLocaleString('en-GB');
+let D,P,Q=null,mode='live',team='',fam=null,asset=0,evN=14,lgN=25,tpN=30,fdN=14,opN=20,V=null,fresh=new Set(),pick=null,byId=new Map(),ro=[];
+const med=a=>{a=[...a].sort((x,y)=>x-y);const h=a.length>>1;return a.length%2?a[h]:(a[h-1]+a[h])/2};
+
+/* ---- one record per agent for the chosen period ---- */
+function rec(a){
+  if(mode=='live'&&D.phase=='live'){const q=Q?.pots[a.id];return{nav:q?q[1]:a.nav,eq:q?q[0]:a.eq,n:a.n,wins:a.wins,mdd:a.mdd,medals:a.medals,prizes:a.prizes,curve:a.curve||[],step:a.step||1,t0:Math.max(a.born,D.live_from),trades:a.trades||[]}}
+  const r=a.replay;return{...(r||a),eq:1e4*(r||a).nav,curve:(r||a).curve||[],trades:(r||a).trades||[],step:24,t0:a.born}}
+const inPeriod=a=>D.phase!='live'?1:mode=='live'?!a.died||a.died>=D.live_from:a.born<D.live_from;
+const alive=a=>D.phase=='live'&&mode=='replay'?a.born<D.live_from&&(!a.died||a.died>=D.live_from):!a.died;
+const pts=r=>[[r.t0,1],...r.curve.map((v,i)=>[r.t0+(i+1)*r.step*3600,v])];
+
+/* ---- charts ---- */
+function lines(el,S,o={}){
+  const W=el.clientWidth,H=o.h||260,L=o.l??64,R=o.r??8,T=14,B=26;if(!W)return;
+  const all=S.flatMap(s=>s.p);if(all.length<2){el.innerHTML='<p class="empty">The line starts after the first full hour.</p>';return}
+  let a=Infinity,b=-Infinity,x0=Infinity,x1=-Infinity;for(const[t,v]of all){if(v==null)continue;a=Math.min(a,v);b=Math.max(b,v);x0=Math.min(x0,t);x1=Math.max(x1,t)}
+  for(const m of o.marks||[]){a=Math.min(a,m.v);b=Math.max(b,m.v)}
+  if(o.base!=null){a=Math.min(a,o.base);b=Math.max(b,o.base)}const g=(b-a)*.07||Math.abs(b)*.01||1;a-=g;b+=g;
+  const raw=(b-a)/4,mag=10**Math.floor(Math.log10(raw)),st=[1,2,2.5,5,10].find(k=>k*mag>=raw)*mag,tk=[];for(let v=Math.ceil(a/st)*st;v<=b;v+=st)tk.push(v);
+  const X=t=>L+(t-x0)/(x1-x0||1)*(W-L-R),Y=v=>T+(1-(v-a)/(b-a))*(H-T-B),f=o.f||px;
+  let s='';for(const v of tk)s+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#23253c"/><text x="${L-8}" y="${Y(v)+4}" text-anchor="end">${f(v)}</text>`;
+  if(o.base!=null)s+=`<line x1="${L}" x2="${W-R}" y1="${Y(o.base)}" y2="${Y(o.base)}" stroke="#8a8fae" stroke-dasharray="3 4"/>`;
+  const long=x1-x0>9e6,oneDay=x1-x0<2e5,tight=oneDay&&W-L-R<300,k=Math.max(1,Math.min(4,Math.floor((W-L-R)/(oneDay&&!tight?135:95))));for(let i=0;i<=k;i++){const t=x0+(x1-x0)*i/k;s+=`<text x="${X(t)}" y="${H-6}" text-anchor="${i==0?'start':i==k?'end':'middle'}">${long?new Date(t*1e3).toLocaleDateString('en-GB',{month:'short',year:'numeric',timeZone:'UTC'}):tight?stamp(t).slice(-5):oneDay?stamp(t):day(t).slice(0,-3)}</text>`}
+  const lab=[];for(const q of S){let d='',up=1;for(const[t,v]of q.p){if(v==null){up=1;continue}d+=(up?'M':'L')+X(t).toFixed(1)+' '+Y(v).toFixed(1);up=0}
+    s+=`<path d="${d}" fill="none" stroke="${q.c}" stroke-width="${q.w||2}" stroke-linejoin="round"/>`;const e=q.p.at(-1);if(q.n)lab.push({y:Y(e[1])+5,q,v:e[1]})}
+  lab.sort((m,n)=>m.y-n.y);for(let i=1;i<lab.length;i++)lab[i].y=Math.max(lab[i].y,lab[i-1].y+17);const over=(lab.at(-1)?.y||0)-(H-B);if(over>0)lab.forEach(l=>l.y-=over);
+  for(const l of lab)s+=`<circle cx="${W-R+8}" cy="${l.y-5}" r="4" fill="${l.q.c}"/><text x="${W-R+16}" y="${l.y}" style="fill:var(--ink)">${E(l.q.n)}</text>`;
+  for(const m of o.marks||[]){const dy=m.up?12:-12,ex=X(m.t)>W-60;s+=`<path d="M${X(m.t)} ${Y(m.v)}l-7 ${dy}h14z" fill="${m.c}" stroke="#12141f" stroke-width="1.5"/>`;if(m.n)s+=`<text x="${X(m.t)}" y="${Y(m.v)+(m.up?28:-18)}" text-anchor="${ex?'end':'middle'}" style="fill:var(--ink)">${E(m.n)}</text>`}
+  el.innerHTML=`<svg height="${H}" viewBox="0 0 ${W} ${H}">${s}<line class="ch" y1="${T}" y2="${H-B}" stroke="#a0a5c4" visibility="hidden"/></svg><div class="tip" hidden></div>`;
+  const tip=el.querySelector('.tip'),ch=el.querySelector('.ch');
+  el.onpointermove=e=>{const r=el.getBoundingClientRect(),x=e.clientX-r.left,t=x0+(x-L)/(W-L-R)*(x1-x0);if(t<x0||t>x1){el.onpointerleave();return}
+    const near=p=>{let l=0,h=p.length-1;while(l<h){const m=l+h>>1;p[m][0]<t?l=m+1:h=m}return p[l]};const p0=near(S[0].p);
+    ch.setAttribute('x1',X(p0[0]));ch.setAttribute('x2',X(p0[0]));ch.setAttribute('visibility','visible');
+    tip.innerHTML=`<b>${long?day(p0[0]):stamp(p0[0])}</b>`+S.map(q=>`<br><span style="color:${q.c}">●</span> ${E(q.n||o.n||'')} ${f(near(q.p)[1])}`).join('');tip.hidden=false;
+    tip.style.top='8px';tip.style.left=Math.max(0,Math.min(W-tip.offsetWidth,x+14>W-tip.offsetWidth?x-tip.offsetWidth-14:x+14))+'px'};
+  el.onpointerleave=()=>{tip.hidden=true;ch.setAttribute('visibility','hidden')}}
+const spark=(p,c,w=110,h=26)=>{p=p.filter(v=>v!=null);if(p.length<2)return'';const k=Math.ceil(p.length/60);p=p.filter((_,i)=>i%k==0||i==p.length-1);const a=Math.min(...p),b=Math.max(...p);
+  return`<svg width="${w}" height="${h}" aria-hidden="true"><path d="${p.map((v,i)=>(i?'L':'M')+(i/(p.length-1)*w).toFixed(1)+' '+(h-2-(v-a)/(b-a||1)*(h-4)).toFixed(1)).join('')}" fill="none" stroke="${c}" stroke-width="1.6"/></svg>`};
+
+/* ---- header ---- */
+function head(){
+  const L=D.live||[],live=mode=='live',S=D.status,ag=D.agents,T=D.totals[mode]||D.totals.replay,lv=ag.filter(a=>alive(a));
+  const hrs=L.length;$('pill').className='pill '+(Q?(S.ok?'on':'bad'):'');
+  if(!Q)$('pill').lastChild.textContent='Snapshot, '+stamp(D.last)+' UTC';
+  const comp=lv.filter(a=>a.team!='coin').map(a=>[rec(a).nav,a]).sort((x,y)=>y[0]-x[0]),best=comp[0];
+  let S1,last;
+  if(live){const b=L[0]?.[4]||1;S1=[['Champions Fund',1,'#33e6c7',3],['Coin flippers',2,'#8a8fae',2],['Bitcoin',4,'#ffb648',2]].map(([n,k,c,w])=>({n,c,w,p:[[D.live_from,1e4],...L.map(r=>[r[0],1e4*(k==4?r[4]/(D.btc0||b):r[k])])]}))}
+  else{const R=D.replay;S1=[['Champions Fund','fund','#33e6c7',3],['Coin flippers','coin','#8a8fae',2],['Bitcoin','btc','#ffb648',2]].map(([n,k,c,w])=>({n,c,w,p:R.ts.map((t,i)=>[t,1e4*R[k][i]])}))}
+  const small=$('race').clientWidth<520;lines($('race'),S1.map(s=>({...s,n:small?s.n.split(' ')[0]:s.n})),{h:small?250:330,r:small?92:128,base:1e4,f:v=>gbp(v)});
+  last=S1.map(s=>s.p.at(-1)[1]/1e4-1);
+  const st=D.study,beat=st.runs_list.filter(r=>r.fund_late>r.fair_late).length;
+  if(live){const d=hrs/24;const age=d<2?hrs+(hrs==1?' hour':' hours'):Math.floor(d)+' days',idle=!D.fund.length&&Math.abs(last[0])<1e-6;const op=lv.reduce((s,a)=>s+(a.pos?.length||0),0),net=lv.reduce((s,a)=>s+rec(a).eq-1e4-(a.prizes||0),0);$('title').textContent=hrs<1?'Live trading is about to open':`${N(op)} trades open. ${gbp(Math.abs(net))} ${net<0?'down':'up'} so far.`;
+    $('sub').textContent=`${lv.length} agents, ${age} in, each starting with a pretend £10,000 on ${day(D.live_from)}. Prices are real. ${idle?'The Champions Fund stays in cash until an agent has 13 weeks of steady gains. ':''}${hrs<24*90?'It takes months, not days, to tell skill from luck here.':''}`}
+  else{$('title').textContent=`${N(ag.filter(inPeriod).length)} agents entered. ${lv.length} are still standing.`;
+    $('sub').textContent=`Five years of real prices, replayed hour by hour. The Champions Fund ended ${sg(last[0])} because it mostly stayed in cash; Bitcoin ended ${sg(last[2])}. On the untouched 2025–26 stretch it had no proven edge. See Research.`}
+  $('figs').innerHTML=[[N(lv.length),'agents alive'],[N(T.eliminated),'eliminated'],[N(T.culled),'retired at season end'],[N(T.clones),'clones born'],[N(T.trades),'trades closed'],[best?sg(best[0]-1):'–',best?'best agent, '+E(best[1].name):'best agent']].map(([a,b])=>`<div><b>${a}</b><span>${b}</span></div>`).join('')}
+
+/* ---- league ---- */
+function teams(){const TT=Object.entries(D.teams).filter(([k])=>D.agents.some(a=>a.team==k&&inPeriod(a)));$('teams').classList.toggle('four',TT.length==8);$('tt').textContent=`${TT.length==9?'Nine':'Eight'} teams, ${TT.length==9?'nine':'eight'} ways to trade`;$('teams').innerHTML=TT.map(([k,[n,m]])=>{const g=D.agents.filter(a=>a.team==k&&inPeriod(a)),l=g.filter(alive),av=l.length?l.reduce((s,a)=>s+rec(a).nav,0)/l.length-1:0,
+  out=g.filter(a=>!alive(a)),w=g.reduce((s,a)=>s+rec(a).wins,0),t=g.reduce((s,a)=>s+rec(a).n,0);
+  return`<button class="team" id="t-${k}" data-k="${k}" aria-pressed="${team==k}" style="--c:${COL[k]}"><h3><span class="dot"></span>${E(n)}</h3><p>${E(m)}</p><span class="seats" title="${l.length} alive">${'<i></i>'.repeat(l.length)}</span><span class="row"><span>${l.length} alive, ${out.length} gone</span><b class="num ${cls(av)}">${sg(av)}</b></span><span class="row mute"><span>${N(t)} trades</span><span>${t?Math.round(100*w/t)+'% won':''}</span></span></button>`}).join('')}
+function league(){const s=$('sort').value,l=D.agents.filter(a=>alive(a)&&(!team||a.team==team)).map(a=>[a,rec(a)]);
+  const key={ret:x=>-x[1].nav,score:x=>-((mode=='replay'?x[1].score??x[0].score:x[0].score)??-99),n:x=>-x[1].n,mdd:x=>x[1].mdd,gen:x=>-x[0].gen}[s];l.sort((a,b)=>key(a)-key(b));
+  $('lt').textContent=team?D.teams[team][0]:'League table';$('lp').textContent=`Tap an agent for its strategy, open positions and trades. Proof is average weekly gain against how bumpy it was: above 2 is convincing, below 1 could be luck.`;
+  $('lmore').hidden=l.length<=lgN;$('lmore').textContent=`Show all ${l.length}`;$('rows').innerHTML=l.slice(0,lgN).map(([a,r],i)=>{const sc=mode=='replay'&&a.replay?a.replay.score:a.score;return`<tr data-a="${a.id}"><td class="n mute">${i+1}</td><td><span class="who" style="--c:${COL[a.team]}"><span class="dot"></span><button>${E(a.name)}</button>${D.fund.includes(a.id)?'<span class="tag up">in the fund</span>':''}${r.medals?`<span class="mute med">${r.medals} medal${r.medals>1?'s':''}</span>`:''}</span></td><td class="n">${gbp(r.eq)}</td><td class="n ${cls(+(r.nav-1).toFixed(5))}">${sg(r.nav-1)}</td><td class="n">${sc==null?'–':sc.toFixed(1)}</td><td class="n">${N(r.n)}</td><td class="n">${r.n?Math.round(100*r.wins/r.n)+'%':'–'}</td><td class="n">${r.mdd?sg(-r.mdd,0):'–'}</td><td>${spark([1,...r.curve],COL[a.team])}</td><td class="n">${a.gen}</td></tr>`}).join('')||'<tr><td colspan="10" class="empty">Nobody from this team is alive.</td></tr>'}
+
+/* ---- evolution ---- */
+let RV=[];
+function kin(id){const s=new Set([id]);let a=byId.get(id);while(a?.parent){s.add(a.parent);a=byId.get(a.parent)}let grew=1;while(grew){grew=0;for(const b of D.agents)if(b.parent&&s.has(b.parent)&&!s.has(b.id)&&(b.parent==id||under.has(b.parent))){s.add(b.id);under.add(b.id);grew=1}}return s}
+const under=new Set();
+function river(){const c=$('river'),W=c.clientWidth,rh=W<600?6:7.5,H=(1+Math.max(...D.agents.map(a=>a.seat)))*rh+28,z=devicePixelRatio||1;if(!W)return;c.width=W*z;c.height=H*z;c.style.height=H+'px';const g=c.getContext('2d');g.scale(z,z);g.clearRect(0,0,W,H);
+  const x0=Math.min(...D.agents.map(a=>a.born)),x1=D.last,X=t=>4+(t-x0)/(x1-x0||1)*(W-12),Y=a=>a.seat*rh+rh/2+2;let F=null;if(fam){under.clear();F=kin(fam)}
+  g.font='13px "IBM Plex Mono",monospace';for(let y=2022;y<2060;y++){const t=Date.UTC(y,0,1)/1e3;if(t>x1)break;const x=Math.max(4,X(t));g.fillStyle='#23253c';g.fillRect(x,0,1,H-20);g.fillStyle='#a0a5c4';if(W-x>40)g.fillText(y,x+3,H-6)}
+  RV=[];for(const a of D.agents){const on=(!team||a.team==team)&&(!F||F.has(a.id));g.globalAlpha=on?(F?1:.85):.09;const x=X(a.born),e=X(a.died||x1),y=Y(a);
+    if(a.parent&&on&&(F||W>600)){const p=byId.get(a.parent);if(p){g.strokeStyle=COL[a.team];g.globalAlpha=F?.9:.13;g.lineWidth=F?1.6:1;g.beginPath();g.moveTo(x,Y(p));g.lineTo(x,y);g.stroke();g.globalAlpha=on?(F?1:.85):.09}}
+    g.fillStyle=COL[a.team];g.fillRect(x+1,y-1.5,Math.max(1.5,e-x-1),3);if(a.cause=='eliminated'){g.fillStyle='#ff6d88';g.beginPath();g.arc(e,y,2.8,0,7);g.fill()}RV.push([x,e,y,a])}
+  g.globalAlpha=1;if(D.live_from&&D.phase=='live'){const x=X(D.live_from);g.fillStyle='#33e6c7';g.fillRect(Math.min(x,W-3),0,2,H-20)}
+  $('clr').hidden=!fam;$('rkey').innerHTML=Object.entries(D.teams).map(([k,v])=>`<span style="--c:${COL[k]}"><i class="dot"></i>${E(v[0])}</span>`).join('')+'<span style="--c:#ff6d88"><i class="dot"></i>eliminated</span>'}
+const hit=e=>{const r=$('river').getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;return RV.find(v=>x>=v[0]-2&&x<=v[1]+3&&Math.abs(y-v[2])<4.2)};
+$('river').onpointermove=e=>{const h=hit(e),t=$('rtip');t.hidden=!h;if(!h)return;const a=h[3];t.innerHTML=`<b>${E(a.name)}</b>, ${E(D.teams[a.team][0])}<br>${day(a.born)} to ${a.died?day(a.died):'now'}<br>${a.parent?'Clone of '+E(byId.get(a.parent)?.name):'Founder'}, generation ${a.gen}<br>${a.cause=='eliminated'?'Eliminated':a.cause=='culled'?'Retired':'Alive'} at ${sg((a.replay&&a.died==null?a.replay.nav:a.nav)-1)}`;
+  const w=$('river').clientWidth;t.style.left=Math.max(0,Math.min(w-230,e.offsetX+14))+'px';t.style.top=(e.offsetY+26)+'px'};
+$('river').onpointerleave=()=>$('rtip').hidden=true;$('river').onclick=e=>{const h=hit(e);if(!h)return;if(fam==h[3].id)openA(fam);else{fam=h[3].id;river()}};$('clr').onclick=()=>{fam=null;river()};
+function evo(){const k=$('evk').value,l=D.events.filter(e=>(!k||e[1]==k)&&(!team||byId.get(e[2])?.team==team)),NM={eliminated:'dn',culled:'mute',prize:'up'};
+  $('events').innerHTML=l.slice(0,evN).map(e=>`<div class="ev"><time>${day(e[0])}</time><span>${e[2]?`<a href="#evolution" data-a="${e[2]}">${E(byId.get(e[2])?.name)}</a> `:''}<span class="${NM[e[1]]||''}">${E(e[3])}</span></span></div>`).join('')||'<p class="empty">Nothing yet.</p>';$('more').hidden=l.length<=evN;
+  const f=new Map();const root=a=>{while(a.parent&&byId.get(a.parent))a=byId.get(a.parent);return a};for(const a of D.agents){const r=root(a),q=f.get(r)||[0,0,0];q[0]+=a!=r;q[1]+=!a.died;q[2]+=a.medals+(a.replay?.medals||0);f.set(r,q)}
+  $('fams').innerHTML=[...f].filter(([r])=>!team||r.team==team).sort((a,b)=>b[1][2]-a[1][2]||b[1][0]-a[1][0]).slice(0,10).map(([r,q])=>`<tr data-a="${r.id}"><td><span class="who" style="--c:${COL[r.team]}"><span class="dot"></span><button>${E(r.name)}</button></span></td><td class="n">${q[0]}</td><td class="n">${q[1]}</td><td class="n">${q[2]}</td></tr>`).join('')}
+
+/* ---- trades ---- */
+const tapeAll=()=>{const src=D.tape.length>=30||mode=='live'?D.tape:D.agents.flatMap(a=>a.replay?.trades||[]);const cut=D.phase=='live'?D.live_from:0;
+  let l=mode=='live'?D.tape.filter(t=>t[7]>=cut):[...D.tape.filter(t=>t[7]<=cut||!cut),...D.agents.flatMap(a=>a.replay?.trades||[])];const seen=new Set();l=l.filter(t=>{const k=t[0]+'|'+t[1]+'|'+t[4];if(seen.has(k))return 0;seen.add(k);return 1});return l.filter(t=>!team||byId.get(t[0])?.team==team).sort((a,b)=>b[7]-a[7])};
+const now=j=>Q?.px[j]??P.hour?.close[j].at(-1)??P.close[j].at(-1);
+function series(j,a,b){const h=P.hour;if(h&&a>=h.start&&b-a<5e6)return h.close[j].map((v,i)=>[h.start+i*h.step,v]).filter(p=>p[1]!=null&&p[0]>=a&&p[0]<=b);return P.close[j].map((v,i)=>[P.start+i*P.step,v]).filter(p=>p[1]!=null&&p[0]>=a&&p[0]<=b)}
+function market(){$('mk').innerHTML=D.assets.map(([n],j)=>{const p=P.hour?P.hour.close[j].slice(-168):P.close[j].slice(-30),q=p.filter(v=>v!=null),c=q.length?Math.round((now(j)/q[0]-1)*1e3)/1e3:0;let lo=0,sh=0;for(const a of D.agents)for(const o of a.pos||[])if(o.s==j)o.q>0?lo++:sh++;
+  return`<button id="m-${j}" data-j="${j}" aria-pressed="${asset==j}"><span class="t"><b>${E(n)}</b><span class="num ${cls(c)}">${sg(c)}</span></span><span class="num">${px(now(j))}</span>${spark(p,c>=0?'#33e6c7':'#ff6d88',126,30)}<span class="mute">${lo+sh?`${lo} long${sh?', '+sh+' short':''}`:'nobody in'}</span></button>`}).join('');chart()}
+function chart(){let a,b,marks=[];if(pick){const t=pick,w=Math.max(t[7]-t[4],86400*3);a=t[4]-w*1.2;b=Math.min(D.last,t[7]+w*.8);const up=t[2]>0;marks=[{t:t[4],v:t[5],up,c:'#ffb648',n:up?'bought':'shorted'},{t:t[7],v:t[8],up:!up,c:t[10]>0?'#33e6c7':'#ff6d88',n:sg(t[11])}]}
+  else{b=D.last+3600;a=b-86400*30;marks=tapeAll().filter(t=>t[1]==asset&&t[4]>=a).slice(0,40).map(t=>({t:t[7],v:t[8],up:t[2]<0,c:t[10]>0?'#33e6c7':'#ff6d88'}))}
+  const p=series(asset,a,b),n=D.assets[asset][0];$('pt').textContent=pick?`${byId.get(pick[0])?.name} ${pick[2]>0?'bought':'shorted'} ${n}`:n+', last 30 days';$('ps').textContent=pick?`${stamp(pick[4])} to ${stamp(pick[7])}. ${pick[6]}. ${pick[9]}.`:marks.length?'Triangles are agents closing trades: teal made money, red lost.':'';
+  lines($('pc'),[{c:'#b36bff',p}],{h:280,marks,n})}
+const tr=(t,who=1)=>`<tr data-t='${E(JSON.stringify(t))}'><td class="num" style="white-space:nowrap;font-size:14px">${stamp(t[7]).replace(', ','<br>')}</td>${who?`<td><span class="who" style="--c:${COL[byId.get(t[0])?.team]}"><span class="dot"></span><button data-a="${t[0]}">${E(byId.get(t[0])?.name)}</button></span></td>`:''}<td style="white-space:nowrap">${t[2]>0?'Bought':'Shorted'} <b>${E(D.assets[t[1]][0])}</b> <span class="mute">${gbp(t[3])}</span></td><td class="n">${px(t[5])}</td><td class="n">${px(t[8])}</td><td class="n ${cls(t[10])}">${t[10]>0?'+':''}${gbp(t[10])}<br>${sg(t[11])}</td><td style="min-width:260px">${E(t[6])}<br><span class="mute">${E(t[9])}</span></td></tr>`;
+function tape(){const l=tapeAll();$('tape').innerHTML=l.slice(0,tpN).map(t=>tr(t)).join('')||'<tr><td colspan="7" class="empty">No trades closed yet. Agents decide once an hour.</td></tr>';$('tmore').hidden=l.length<=tpN}
+
+/* ---- agent ---- */
+function openA(id){const a=byId.get(+id);if(!a)return;const r=rec(a),p=byId.get(a.parent),kids=D.agents.filter(b=>b.parent==a.id),live=mode=='live'&&D.phase=='live';
+  const chip=b=>`<button data-a="${b.id}" style="--c:${COL[b.team]}"><span class="dot"></span> ${E(b.name)}${b.died?' (gone)':''}</button>`;
+  $('dn').textContent=a.name;const cur=[...(r.curve.length?pts(r):[])];
+  $('db').innerHTML=`<p><span class="dot" style="--c:${COL[a.team]}"></span> ${E(D.teams[a.team][0])}, generation ${a.gen}. Joined ${day(a.born)}. ${a.cause=='eliminated'?`<b class="dn">Eliminated ${day(a.died)}</b>`:a.cause=='culled'?`Retired ${day(a.died)}`:'Still trading'}.${a.idea?' <b>'+E(a.idea)+'</b>.':''}</p>
+  <div class="mini">${[[gbp(r.eq),live?'pot now':'per £10,000 put in'],[sg(r.nav-1),'return'],[N(r.n),'trades'],[r.n?Math.round(100*r.wins/r.n)+'%':'–','won'],[r.mdd?sg(-r.mdd,0):'–','worst fall'],[gbp(r.prizes||0),'prize money'],[N(a.kids),'clones made']].map(([x,y])=>`<div><b>${x}</b><span>${y}</span></div>`).join('')}</div>
+  ${a.card?`<div><h3>Its test on real history</h3><p>Made ${sg(a.card.train)} while being tuned and ${sg(a.card.test)} on the 30% it had never seen, over ${N(a.card.n)} trades. Passed ${a.card.gates.filter(Boolean).length} of 4 gates, so it is on trial, not proven.</p></div>`:''}
+  <div><h3>How it trades</h3><p>${E(a.how)}</p></div><div class="chart" id="ac"></div>
+  ${a.pos?`<div><h3>Open positions</h3>${a.pos.length&&(live||D.phase!='live')?`<div class="scroll"><table><thead><tr><th>Position</th><th class="n">In at</th><th class="n">Now</th><th class="n">Result</th><th class="n">Stop</th><th>Why</th></tr></thead><tbody>${a.pos.map(o=>{const n=now(o.s),g=o.q*(n-o.px);return`<tr><td style="white-space:nowrap">${o.q>0?'Long':'Short'} <b>${E(D.assets[o.s][0])}</b><br><span class="mute">${gbp(Math.abs(o.q*o.px))}</span></td><td class="n">${px(o.px)}<br>${stamp(o.ts)}</td><td class="n">${px(n)}</td><td class="n ${cls(g)}">${g>0?'+':''}${gbp(g,2)}</td><td class="n">${px(o.stop)}</td><td style="min-width:220px">${E(o.why)}</td></tr>`}).join('')}</tbody></table></div>`:'<p class="mute">None. Its whole pot is in cash.</p>'}</div>`:''}
+  <div><h3>Family</h3><div class="kin">${p?'<span class="mute">Cloned from</span>'+chip(p):'<span class="mute">A founder, not a clone.</span>'}${kids.length?'<span class="mute">Its clones</span>'+kids.slice(-14).map(chip).join(''):''}</div></div>
+  <div><h3>Latest trades</h3>${r.trades.length?`<div class="scroll"><table><thead><tr><th>Closed</th><th>Trade</th><th class="n">In</th><th class="n">Out</th><th class="n">Result</th><th>Why</th></tr></thead><tbody>${r.trades.slice(0,40).map(t=>tr(t,0)).join('')}</tbody></table></div>`:'<p class="mute">No closed trades to show for this period.</p>'}</div>`;
+  if(!$('dlg').open)$('dlg').showModal();$('dlg').scrollTop=0;if(cur.length>1)lines($('ac'),[{c:COL[a.team],p:cur.map(q=>[q[0],q[1]*1e4])}],{h:220,base:1e4,f:v=>gbp(v),n:'Pot'})}
+$('dx').onclick=()=>$('dlg').close();$('dlg').onclick=e=>{if(e.target==$('dlg'))$('dlg').close()};
+
+/* ---- research ---- */
+function research(){const s=D.study,R=s.runs_list,F=s.textbook.flip,m=k=>med(R.map(r=>r[k])),sum=k=>R.reduce((a,r)=>a+r[k],0),cnt=f=>R.filter(f).length;
+  const bar=(v,f)=>{const w=x=>50+Math.max(-1,Math.min(1.25,x))*40,a=w(Math.min(0,v)),b=w(Math.max(0,v));return`<div class="hb"><s style="left:${w(f[0])}%;width:${w(f[2])-w(f[0])}%"></s><i style="left:${a}%;width:${Math.max(.6,b-a)}%;background:${v>0?'#33e6c7':'#ff6d88'}"></i><u style="left:50%"></u><span class="${cls(v)}" style="${v>0?`right:${100-a+1}%`:`left:${b+1}%`}">${sg(v,0)}</span></div>`};
+  const rows=[...s.textbook.rows].sort((a,b)=>b.early.ret+b.late.ret-a.early.ret-a.late.ret),dots=R.map(r=>[r.fund_late,r.fair_late]);
+  $('research').innerHTML=`
+  <div class="head"><div><h2>What five years of testing found</h2><p>${R.length} separate tournaments, ${N(sum('agents'))} agents and ${N(sum('trades'))} trades on real prices from ${day(s.from)} to ${day(s.to)}. The rule for picking champions was tuned on 2022–24 only. 2025–26 is the exam.</p></div></div>
+  <div class="facts"><div class="panel"><p class="big dn">${cnt(r=>r.fund_late>0)} of ${R.length}</p><p>Champions Funds made money in the 2025–26 exam. The typical one lost ${Math.abs(m('fund_late')*100).toFixed(1)}%, with only about ${Math.round(m('used')*100)}% of its money at work on average. Bitcoin fell ${Math.abs(s.btc_late*100).toFixed(0)}% over the same stretch.</p></div>
+  <div class="panel"><p class="big">${s.persist.toFixed(2).replace('-','−')}</p><p>How well a season's ranking predicts the next, where 1 is perfect and 0 is none. Across ${s.seasons} seasons, winning did not carry over.</p></div>
+  <div class="panel"><p class="big dn">${gbp(sum('fees')/1e6,1)}m</p><p>paid in simulated fees, against ${gbp(Math.abs(sum('pnl'))/1e6,1)}m of total losses. Before fees the agents roughly broke even. Trading costs were the real killer.</p></div></div>
+  <div class="head"><div><h2>Textbook strategies, tested</h2><p>Published rules at their usual settings, after fees. The grey band is where 9 in 10 coin flippers landed, so a bar has to end outside it to mean much.</p></div></div>
+  <div class="panel tb"><div class="mute h"><span>Strategy</span><b>2022–24</b><b>2025–26</b></div>${rows.map(r=>`<div><span><b>${E(r.name)}</b><br><span class="mute">${N(r.trades)} trades, beat ${Math.round(r.early.beats*100)}% then ${Math.round(r.late.beats*100)}% of coin flippers</span></span>${bar(r.early.ret,F.early)}${bar(r.late.ret,F.late)}</div>`).join('')}</div>
+  <div class="two"><div class="panel"><h3>What seems to work</h3><ul><li><b>Slow trend following.</b> The 55-day Turtle breakout was the only textbook rule to make money in both periods. One good result out of ${rows.length} can still be luck.</li><li><b>Trading rarely.</b> The same moving-average idea lost about ${Math.abs(rows.find(r=>/12\/26-hour/.test(r.name)).late.ret*100).toFixed(0)}% on hourly settings and ${Math.abs(rows.find(r=>/12\/26-day/.test(r.name)).late.ret*100).toFixed(0)}% on daily ones in the exam.</li><li><b>Holding cash.</b> Most of the Champions Fund's safety came from sitting out.</li></ul></div>
+  <div class="panel"><h3>What failed</h3><ul><li><b>Buying short-term dips.</b> RSI and Bollinger bounces won over half their trades and still lost more than 80%, because fees were larger than the bounce.</li><li><b>Copying last month's winner.</b> That is exactly what the ${s.persist.toFixed(2).replace('-','−')} above says does not work on its own.</li></ul></div></div>
+  <div class="head"><div><h2>Teams across all ${R.length} tournaments</h2></div></div><div class="panel scroll"><table><thead><tr><th>Team</th><th class="n">Agents</th><th class="n">Eliminated</th><th class="n">Medals</th><th class="n">Trades</th><th class="n">Won</th><th class="n">Profit per agent</th></tr></thead><tbody>${Object.entries(s.teams).sort((a,b)=>b[1].pnl/b[1].born-a[1].pnl/a[1].born).map(([k,t])=>`<tr><td><span class="who" style="--c:${COL[k]}"><span class="dot"></span><b>${E(D.teams[k][0])}</b></span></td><td class="n">${N(t.born)}</td><td class="n">${Math.round(100*t.out/t.born)}%</td><td class="n">${k=='coin'?'not eligible':N(t.medals)}</td><td class="n">${N(t.n)}</td><td class="n">${Math.round(100*t.wins/t.n)}%</td><td class="n ${cls(t.pnl)}">${t.pnl>0?'+':''}${gbp(t.pnl/t.born)}</td></tr>`).join('')}</tbody></table></div>
+  <p class="mute">Claude Lab's lead deserves suspicion: Claude knew the broad history of 2022–26 when it wrote those strategies. Only its live record is a fair test.</p>
+  <div class="two"><div class="panel"><h3>The rules</h3><ul><li>Everyone starts with ${gbp(D.rules.pot)}. Fall ${D.rules.eliminate_at*100}% below your own peak and you are out.</li><li>Every Monday, empty seats go mostly to clones of the leaders, each slightly changed, up to ${D.rules.family_max} living relatives per family. About ${Math.round(D.rules.immigrants*100)}% go to new ideas.</li><li>Every ${D.rules.season_weeks} weeks the top three win ${D.rules.prizes.map(p=>gbp(p)).join(', ')} extra to trade with and breed first. The weakest ${D.rules.cull} losers retire, and so does anyone who hardly trades. Prize money never counts as performance.</li><li>Orders fill at the next hour's opening price, never one the agent has already seen.</li><li>Costs per side: ${(D.rules.fee*100).toFixed(2)}% fee plus 0.03% to 0.15% slippage. Shorts pay ${D.rules.borrow*100}% a year.</li></ul></div>
+  <div class="panel"><h3>Reasons to be careful</h3><ul><li>The cryptocurrencies were chosen because they are still large today, which flatters the past.</li><li>Shares are exchange tokens that track the real share. They only have history from June 2026, and trade thinly.</li><li>Prices are in dollars and pots in pounds. Exchange-rate changes are ignored.</li><li>In the exam, champions beat the same money spread over average agents in ${cnt(r=>r.fund_late>r.fair_late)} of ${R.length} tournaments. That is not evidence of picking skill.</li><li>Nothing here is advice or a reason to trade real money.</li></ul></div></div>`}
+
+/* ---- live floor ---- */
+const hm=t=>stamp(t).slice(-5),who=id=>{const a=byId.get(id);return`<button data-a="${id}" style="--c:${COL[a?.team]}"><span class="dot"></span>${E(a?.name)}</button>`};
+const isLive=()=>mode=='live'&&D.phase=='live',T3=id=>!team||byId.get(id)?.team==team;
+function feedItems(){const out=[],lf=D.live_from;
+  for(const a of D.agents)for(const o of a.pos||[])out.push({k:`${a.id}-${o.s}-${o.ts}`,t:o.ts,id:a.id,s:o.s,side:Math.sign(o.q),amt:Math.abs(o.q*o.px),px:o.px,why:o.why,pos:o});
+  for(const t of D.tape){if(t[7]<lf||t[4]<lf)continue;const k=`${t[0]}-${t[1]}-${t[4]}`,stop=/stop|wall|Eliminated/i.test(t[9]),sn=D.seen?.[k];
+    out.push({k,t:t[4],id:t[0],s:t[1],side:t[2],amt:t[3],px:t[5],why:t[6]});out.push({k:k+'x',t:stop?(sn||t[7]+3599):t[7],lab:stop&&!sn?'after '+hm(t[7]):0,id:t[0],s:t[1],side:t[2],px:t[8],why:t[9],out:t})}
+  return out.filter(e=>T3(e.id)).sort((a,b)=>b.t-a.t||(b.out?1:0)-(a.out?1:0)||b.id-a.id)}
+const gain=o=>o.q*(now(o.s)-o.px),toStop=o=>Math.max(0,(now(o.s)-o.stop)/now(o.s)*Math.sign(o.q));
+function openList(){const k=$('osort').value,l=D.agents.flatMap(a=>(a.pos||[]).map(o=>[a,o])).filter(([a])=>T3(a.id));return l.sort({new:(x,y)=>y[1].ts-x[1].ts||y[0].id-x[0].id,win:(x,y)=>gain(y[1])-gain(x[1]),loss:(x,y)=>gain(x[1])-gain(y[1]),stop:(x,y)=>toStop(x[1])-toStop(y[1])}[k])}
+function floor(){
+  if(!isLive()){$('fs').textContent=D.phase=='live'?'Switch to Live at the top to watch the floor.':'Live trading has not opened yet.';for(const i of['feed','near','open'])$(i).innerHTML='';$('fmore').hidden=$('omore').hidden=true;$('os').textContent='';return}
+  const f=feedItems(),l=openList(),cut=D.last-D.last%86400,td=f.filter(e=>e.t>=cut);
+  $('fs').textContent=`${Q?'Updates every few seconds. ':'Saved at '+stamp(D.last)+' UTC, not updating. '}Today: ${N(td.filter(e=>!e.out).length)} opened, ${N(td.filter(e=>e.out).length)} closed.`;
+  $('feed').innerHTML=f.slice(0,fdN).map(e=>`<div class="fd${fresh.has(e.k)?' new':''}"><time>${e.lab||hm(e.t)}</time><span>${who(e.id)} <span class="act ${e.out?cls(e.out[10]):'in'}">${e.out?(e.side>0?'sold':'closed its short on'):(e.side>0?'bought':'shorted')}</span> <b>${E(D.assets[e.s][0])}</b> at <span class="num">${px(e.px)}</span></span><b class="num ${e.out?cls(e.out[10]):''}">${e.out?(e.out[10]>0?'+':'')+gbp(e.out[10],2):gbp(e.amt)}</b><p>${E(e.why)}</p></div>`).join('')||'<p class="empty">No trades yet. The first come when the hour closes.</p>';$('fmore').hidden=f.length<=fdN;
+  const nr=D.scan?.near.filter(e=>e.who.some(T3))||[];$('near').innerHTML=nr.slice(0,7).map(e=>`<div class="nr"><span>${e.side>0?'Buy':'Short'} <b>${E(D.assets[e.s][0])}</b></span><button data-a="${e.who[0]}">${e.who.length>1?e.who.length+' agents':E(byId.get(e.who[0])?.name)}</button><p>Needs ${E(e.need)}. Now ${e.now}.</p></div>`).join('')||'<p class="empty">Nothing close right now.</p>';
+  const tot=l.reduce((s,[,o])=>s+gain(o),0);$('os').innerHTML=`${N(l.length)} open, <span id="otot" class="num ${cls(tot)}">${tot>0?'+':''}${gbp(tot,2)}</span> between them before closing costs.`;
+  $('open').innerHTML=l.slice(0,opN).map(([a,o])=>`<tr data-a="${a.id}"${fresh.has(`${a.id}-${o.s}-${o.ts}`)?' class="new"':''}><td><span class="who" style="--c:${COL[a.team]}"><span class="dot"></span><button>${E(a.name)}</button></span>${o.q>0?'Long':'Short'} <b>${E(D.assets[o.s][0])}</b> <span class="mute">${gbp(Math.abs(o.q*o.px))}</span></td><td class="n" data-g="${a.id}-${o.s}"></td><td class="n med">${px(o.px)}</td><td class="n med" data-p="${o.s}"></td><td class="n" data-d="${a.id}-${o.s}"></td><td class="n med">${stamp(o.ts)}</td><td class="med" style="min-width:240px">${E(o.why)}</td></tr>`).join('')||'<tr><td colspan="7" class="empty">Everyone is in cash.</td></tr>';
+  $('omore').hidden=l.length<=opN;$('omore').textContent=`Show all ${l.length}`;ticks()}
+function ticks(){if(!isLive())return;const P0=new Map();for(const a of D.agents)for(const o of a.pos||[])P0.set(a.id+'-'+o.s,o);
+  const put=(e,h,c)=>{if(e.innerHTML!=h){const was=e.innerHTML;e.innerHTML=h;if(c!=null)e.className=c;if(was){e.classList.remove('tk');void e.offsetWidth;e.classList.add('tk')}}};let tot=0;
+  for(const[k,o]of P0)if(T3(+k.split('-')[0]))tot+=gain(o);const ot=$('otot');if(ot)put(ot,(tot>0?'+':'')+gbp(tot,2),'num '+cls(tot));
+  for(const e of $('open').querySelectorAll('[data-g]')){const o=P0.get(e.dataset.g);if(o){const g=gain(o);put(e,`${g>0?'+':''}${gbp(g,2)}<br>${sg(g/Math.abs(o.q*o.px),2)}`,'n '+cls(g))}}
+  for(const e of $('open').querySelectorAll('[data-p]'))put(e,px(now(+e.dataset.p)),'n med');
+  for(const e of $('open').querySelectorAll('[data-d]')){const o=P0.get(e.dataset.d);if(o)put(e,(toStop(o)*100).toFixed(1)+'%','n')}}
+function announce(old){if(!isLive())return;const f=feedItems().filter(e=>!old.has(e.k));fresh=new Set(f.map(e=>e.k));if(!f.length)return;const e=f[0],t=$('toast');
+  t.innerHTML=`<b>${E(byId.get(e.id)?.name)}</b> ${e.out?`${e.side>0?'sold':'closed its short on'} ${E(D.assets[e.s][0])} for <b class="${cls(e.out[10])}">${e.out[10]>0?'+':''}${gbp(e.out[10],2)}</b>`:`${e.side>0?'bought':'shorted'} ${gbp(e.amt)} of ${E(D.assets[e.s][0])} at ${px(e.px)}`}${f.length>1?`<br><span class="mute">and ${f.length-1} more just now</span>`:''}`;t.hidden=false;clearTimeout(t.h);t.h=setTimeout(()=>t.hidden=true,7000)}
+
+/* ---- trading desk ---- */
+function desk(){const K=D.desk,A=K.all,on=D.agents.filter(a=>a.team=='desk'&&!a.died),of=new Map(on.map(a=>[a.idea,a])),fin=K.cards.length,sv=K.cards.filter(c=>c.gates[0]&&c.gates[1]).length,ps=K.cards.filter(c=>c.gates.every(Boolean)).length;
+  const gt=g=>`<span class="gate" role="img" aria-label="${g.filter(Boolean).length} of 4 gates passed">${g.map(x=>x?'<span class="up">✓</span>':'<span class="dn">✕</span>').join('')}</span>`,mv=v=>v==null?'–':`<span class="${cls(v)}">${sg(v)}</span>`;
+  const brief=b=>{const nm=t=>`${E(byId.get(t[0])?.name)} on ${E(D.assets[t[1]][0])}, ${t[10]>0?'+':''}${gbp(t[10],2)}`;return`<div class="panel" style="display:grid;gap:10px"><h3>${day(b.ts)}, ${hm(b.ts)} UTC</h3><p>${N(b.opened)} trades opened and ${N(b.closed)} closed, ${b.closed?Math.round(100*b.won/b.closed)+'% of them winners':'so nothing banked'}. Closed trades made <b class="${cls(b.pnl)}">${gbp(b.pnl)}</b>.</p><ul>${b.best?`<li>Best: ${nm(b.best)}</li>`:''}${b.worst?`<li>Worst: ${nm(b.worst)}</li>`:''}<li>Average agent ${mv(b.move.field)}, coin flippers ${mv(b.move.coin)}, Bitcoin ${mv(b.move.btc)}</li><li>${N(b.blocked)} order${b.blocked==1?'':'s'} refused by the risk wall, ${b.out} eliminated, ${b.retired} retired, ${b.born} joined</li></ul></div>`};
+  $('desk').innerHTML=`<div class="head"><div><h2>${ps?`${ps} of ${K.tried} rules passed every gate`:`${K.tried} rules tested. None passed every gate.`}</h2><p>The desk turns ideas into exact rules, tests them on ${day(K.from)} to ${day(K.to)}, and trades only behind hard limits. Rules were ranked on the first 70% of that history. The last 30%, from ${day(K.split)}, played no part in choosing the finalists.</p></div></div>
+  <div class="facts"><div class="panel"><p class="big">${fin}</p><p>finalists, the best ${fin/4} of each family. A second program re-checked every fill, profit and signal, and found ${K.cards.some(c=>c.issues.length)?'problems in some':'no errors'}.</p></div><div class="panel"><p class="big up">${sv}</p><p>still made money on history they had never seen, after costs. Those with 100 or more trades trade here, on trial, one seat for each different idea.</p></div><div class="panel"><p class="big dn">${ps}</p><p>were strong enough to rule out luck. When you try ${K.tried} rules, some always look good by chance.</p></div></div>
+  <div class="two"><div class="panel"><h3>The four gates</h3><ul><li><b>Unseen data.</b> Profitable on the last 30%. ${A.gates[0]} of ${K.tried} managed it.</li><li><b>Real costs.</b> Profitable overall after a 0.10% fee and at least 0.10% slippage each way. ${A.gates[1]} did.</li><li><b>Too steady to be chance.</b> A t-score above 3 over 100 or more trades. ${A.gates[2]} did.</li><li><b>Luck allowed for.</b> 95% sure it beats the luckiest of ${K.tried} useless rules. ${A.gates[3]} did.</li></ul></div>
+  <div class="panel"><h3>The risk wall</h3><dl><dt>0.5%</dt><dd>of the pot at risk on each trade, always with a stop</dd><dt>3</dt><dd>open positions at most</dd><dt>−2%</dt><dd>in a day and no new trades until midnight UTC</dd><dt>1.5x</dt><dd>its worst fall in testing and it is out for good</dd></dl><p class="mute">Plain code. No AI can change it.</p></div></div>
+  <div class="head"><div><h2>On the desk now</h2><p>${on.length?'The desk opened with live trading. These are slow strategies, so expect days between trades.':'The desk opens with live trading.'}</p></div></div>
+  ${on.length?`<div class="panel scroll"><table><thead><tr><th>Agent and rule</th><th class="n">Live</th><th class="n med">Open</th><th class="n med">Closed</th><th class="n">Unseen test</th><th class="n">Gates</th></tr></thead><tbody>${on.sort((a,b)=>rec(b).nav-rec(a).nav).map(a=>`<tr data-a="${a.id}"><td><span class="who" style="--c:${COL.desk}"><span class="dot"></span><button>${E(a.name)}</button></span><span class="mute">${E(a.idea)}</span></td><td class="n">${mv(rec(a).nav-1)}</td><td class="n med">${a.pos?.length||0}</td><td class="n med">${a.n}</td><td class="n">${mv(a.card.test)}</td><td class="n">${gt(a.card.gates)}</td></tr>`).join('')}</tbody></table></div>`:''}
+  <div class="two"><div style="gap:18px">${D.briefs.length?'<h2>Morning brief</h2>'+brief(D.briefs[0]):'<h2>Morning brief</h2><p class="mute">Written at 07:00 UTC each day.</p>'}</div>
+  <div style="gap:18px"><h2>Refused by the wall</h2><div class="panel">${D.blocked.slice(0,8).map(b=>`<div class="ev"><time>${stamp(b[0])}</time><span><a href="#desk" data-a="${b[1]}">${E(byId.get(b[1])?.name)}</a> ${b[2]==null?'':'wanted '+E(D.assets[b[2]][0])+'. '}${E(b[3])}</span></div>`).join('')||'<p class="empty">Nothing refused yet.</p>'}</div></div></div>
+  ${D.scan?`<div class="head"><div><h2>What the scanner sees</h2><p>Every market, read from its last hourly bar.</p></div></div><div class="panel" style="display:grid;gap:14px">${['rising','falling','volatile','ranging'].map(k=>{const l=D.scan.map.map((r,j)=>[r,j]).filter(([r])=>r[0]==k);return l.length?`<div><b>${k[0].toUpperCase()+k.slice(1)}</b><div class="reg">${l.map(([,j])=>`<span>${E(D.assets[j][0])}</span>`).join('')}</div></div>`:''}).join('')}</div>`:''}
+  <div class="head"><div><h2>Every finalist</h2><p>Gates run left to right: unseen data, costs, steadiness, luck.</p></div></div>
+  <div class="panel scroll"><table><thead><tr><th>Rule</th><th class="n">First 70%</th><th class="n">Unseen 30%</th><th class="n med">Trades</th><th class="n med">Worst fall</th><th class="n">Gates</th><th class="med">Status</th></tr></thead><tbody>${K.cards.map(c=>{const a=of.get(c.name);return`<tr${a?` data-a="${a.id}"`:''}><td>${a?`<button style="all:unset;cursor:pointer;font-weight:700">${E(c.name)}</button>`:`<b>${E(c.name)}</b>`}<br><span class="mute">${E(K.families[c.fam])}</span></td><td class="n">${mv(c.train)}</td><td class="n">${mv(c.test)}</td><td class="n med">${N(c.n)}</td><td class="n med">${sg(-c.mdd,0)}</td><td class="n">${gt(c.gates)}</td><td class="med">${a?'On trial':c.gates[0]&&c.gates[1]?c.n<100?'Too few trades':c.twin?'Near-copy of '+E(c.twin):'Waiting for a seat':'Rejected'}</td></tr>`}).join('')}</tbody></table></div>`}
+
+/* ---- wiring ---- */
+const TABS=['floor','league','desk','trades','evolution','research'];
+function show(){const h=location.hash.slice(1),t=TABS.includes(h)?h:D&&D.phase!='live'?'league':'floor';for(const k of TABS)$(k).hidden=k!=t;document.querySelectorAll('nav a').forEach(a=>a.hash=='#'+t?(a.setAttribute('aria-current','page'),a.scrollIntoView({block:'nearest',inline:'nearest'})):a.removeAttribute('aria-current'));body(t)}
+function body(t){if(!D)return;({floor,desk,league(){teams();league()},evolution(){river();evo()},trades(){market();tape()},research})[t]()}
+const tab=()=>TABS.find(k=>!$(k).hidden),all=()=>{head();body(tab())};
+function setMode(m){mode=m;$('mLive').setAttribute('aria-pressed',m=='live');$('mReplay').setAttribute('aria-pressed',m!='live');pick=null;all()}
+$('mLive').onclick=()=>setMode('live');$('mReplay').onclick=()=>setMode('replay');$('sort').onchange=league;$('osort').onchange=floor;$('fmore').onclick=()=>{fdN+=20;floor()};$('omore').onclick=()=>{opN=999;floor()};$('evk').onchange=()=>{evN=14;evo()};$('lmore').onclick=()=>{lgN=999;league()};$('more').onclick=()=>{evN+=30;evo()};$('tmore').onclick=()=>{tpN+=50;tape()};
+$('teams').onclick=e=>{const b=e.target.closest('[data-k]');if(b){team=team==b.dataset.k?'':b.dataset.k;teams();league();$('t-'+b.dataset.k).focus()}};
+$('mk').onclick=e=>{const b=e.target.closest('[data-j]');if(b){asset=+b.dataset.j;pick=null;market();$('m-'+asset).focus()}};
+document.addEventListener('click',e=>{const a=e.target.closest('[data-a]'),t=e.target.closest('[data-t]');
+  if(e.target.closest('button[data-a],a[data-a]')||(a&&!t)){e.preventDefault();openA(a.dataset.a)}
+  else if(t){pick=JSON.parse(t.dataset.t);asset=pick[1];if($('dlg').open)$('dlg').close();if(tab()!='trades')location.hash='trades';else market();setTimeout(()=>$('pc').scrollIntoView({block:'center'}),60)}});
+addEventListener('hashchange',()=>{show();scrollTo({top:Math.min(scrollY,document.querySelector('nav').offsetTop)})});
+let rw;const ob=new ResizeObserver(()=>{clearTimeout(rw);rw=setTimeout(()=>D&&all(),120)});
+const j=u=>fetch(u,{cache:'no-store'}).then(r=>{if(!r.ok)throw Error(r.status);return r.json()});
+async function load(){[D,P]=await Promise.all([j('data.json'),j('prices.json')]);byId=new Map(D.agents.map(a=>[a.id,a]));base()}
+function base(){if(D.phase=='live'){const h=P.hour,i=h?Math.round((D.live_from-h.start)/3600):-1;D.btc0=h?.close[0][i]||null}}
+async function beat(){try{const q=await j('live.json');if(q.error)throw 0;const moved=q.v!=V,old=moved&&V?new Set(feedItems().map(e=>e.k)):null;Q=q;D.status=q.status;const late=!moved&&P.pending;if(moved){await load();V=q.v;if(old)announce(old)}else if(late){P=await j('prices.json');base()}
+    const o=document.activeElement?.closest('main,dialog');head();const tb=tab();if(tb=='floor')moved||late?floor():ticks();else if(!$('dlg').open&&(moved||late||tb=='league'||tb=='trades')&&!o)body(tb)}catch{if(!Q)return;Q=Q}setTimeout(beat,P.pending?3000:5000)}
+setInterval(()=>{if(!Q)return;const s=3600-Date.now()/1e3%3600|0,S=D.status;$('cd').hidden=0;$('clock').textContent=`${String(s/60|0).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;$('pill').lastChild.textContent=S.ok?`Live. Next decisions in ${s/60|0}:${String(s%60).padStart(2,'0')}`:S.msg=='starting'?'Connecting to live prices':'Live feed problem: '+S.msg},1000);
+(async()=>{try{await load()}catch(e){$('sub').textContent='The arena data did not load. Refresh to try again.';return}
+  $('team').hidden=$('hub').hidden=!/^\/arena/.test(location.pathname);if(D.phase!='live'||(D.live||[]).length<1){mode='replay';$('mReplay').setAttribute('aria-pressed',true);$('mLive').setAttribute('aria-pressed',false);if(D.phase!='live')$('mLive').disabled=true}
+  show();head();ob.observe(document.body);document.fonts?.ready.then(all);beat()})();
+}</script>
+</body>
+</html>
